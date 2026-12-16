@@ -31,11 +31,12 @@ namespace LB
         public bool LetraLerda { get; set; }
         public bool Karaoke { get; set; }
         public double Distancia3D { get; set; }
+        public string Idioma { get; set; }   // "auto" (segue o Windows), "pt" ou "en"
         public Prefs()
         {
             HeadX = 0.5; HeadY = 0.40; Raio = 0.20; Modo = "Vivo"; Vibe = "Auto"; Preset = "auto"; Fonte = ""; Tamanho = 1.0;
             MixOn = false; VolJogo = 1.0; VolMusica = 1.0; Abaixar = false; NivelAbaixar = 0.35;
-            CamOn = true; CamForca = 1.0; CoresCapa = true; Apagao = true; ResumoAuto = true; AvisoMusica = true; Mundo3D = true; Distancia3D = 320; VolBGM = 1; VolVoz = 1; VolSE = 1; LetraLerda = false;
+            CamOn = true; CamForca = 1.0; CoresCapa = true; Apagao = true; ResumoAuto = true; AvisoMusica = true; Mundo3D = true; Distancia3D = 320; VolBGM = 1; VolVoz = 1; VolSE = 1; LetraLerda = false; Idioma = "auto";
         }
     }
 
@@ -81,8 +82,8 @@ namespace LB
 
         public static string Nivel(double d)
         {
-            if (d < 0.15) return "Sóbrio de raiz"; if (d < 0.35) return "Copo d'água"; if (d < 0.55) return "Alegrinho de leve";
-            if (d < 0.8) return "Bêbado profissional"; return "Lenda do PUKEY";
+            if (d < 0.15) return L.T("Sóbrio de raiz", "Stone-cold sober"); if (d < 0.35) return L.T("Copo d'água", "Glass of water"); if (d < 0.55) return L.T("Alegrinho de leve", "A little tipsy");
+            if (d < 0.8) return L.T("Bêbado profissional", "Professional drunk"); return L.T("Lenda do PUKEY", "PUKEY Legend");
         }
         public static string Tempo(double s)
         {
@@ -131,9 +132,9 @@ namespace LB
 
             sp.Children.Add(new Border { Background = pink, Padding = new Thickness(26, 4, 26, 10), HorizontalAlignment = HorizontalAlignment.Left,
                 RenderTransform = new RotateTransform(-3), Effect = new DropShadowEffect { ShadowDepth = 6, BlurRadius = 16, Opacity = 0.5 },
-                Child = T("RESUMO DA NOITADA", "Impact", 74, white, FontWeights.Normal) });
-            var pt = new CultureInfo("pt-BR");
-            sp.Children.Add(new TextBlock { Text = Inicio.ToString("dddd, d 'de' MMMM 'de' yyyy", pt) + "  ·  " + Duracao(Segundos) + " de rolê",
+                Child = T(L.T("RESUMO DA NOITADA", "NIGHT RECAP"), "Impact", 74, white, FontWeights.Normal) });
+            string data = L.En ? Inicio.ToString("dddd, MMMM d, yyyy", new CultureInfo("en-US")) : Inicio.ToString("dddd, d 'de' MMMM 'de' yyyy", new CultureInfo("pt-BR"));
+            sp.Children.Add(new TextBlock { Text = data + "  ·  " + Duracao(Segundos) + L.T(" de rolê", " out"),
                 FontSize = 28, Foreground = dim, Margin = new Thickness(4, 26, 0, 0) });
             sp.Children.Add(T(Nivel(Pico), "Impact", 84, accB, FontWeights.Normal));
             ((TextBlock)sp.Children[sp.Children.Count - 1]).Margin = new Thickness(0, 18, 0, 0);
@@ -150,14 +151,14 @@ namespace LB
                     BorderThickness = new Thickness(1), Child = t });
             };
             tile(Shots.ToString(), Shots == 1 ? "SHOT" : "SHOTS");
-            tile((int)Math.Round(Pico * 100) + "%", "PICO DE BEBEDEIRA");
-            tile(Tempo(SegPukey), "NO NÍVEL PUKEY");
-            tile(Vomitos + " · " + Apagoes, "VÔMITOS · APAGÕES");
+            tile((int)Math.Round(Pico * 100) + "%", L.T("PICO DE BEBEDEIRA", "PEAK DRUNKNESS"));
+            tile(Tempo(SegPukey), L.T("NO NÍVEL PUKEY", "AT PUKEY LEVEL"));
+            tile(Vomitos + " · " + Apagoes, L.T("VÔMITOS · APAGÕES", "PUKES · BLACKOUTS"));
             sp.Children.Add(grid);
 
-            sp.Children.Add(new TextBlock { Text = "A TRILHA DO PORRE", FontFamily = U.Fam("Impact"), FontSize = 40, Foreground = pink, Margin = new Thickness(0, top.Count > 3 ? 22 : 34, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = L.T("A TRILHA DO PORRE", "THE HANGOVER PLAYLIST"), FontFamily = U.Fam("Impact"), FontSize = 40, Foreground = pink, Margin = new Thickness(0, top.Count > 3 ? 22 : 34, 0, 6) });
             if (top.Count == 0)
-                sp.Children.Add(T("nenhuma música tocou... bebeu no silêncio?", "Segoe UI", 28, dim, FontWeights.Normal));
+                sp.Children.Add(T(L.T("nenhuma música tocou... bebeu no silêncio?", "no music played... drinking in silence?"), "Segoe UI", 28, dim, FontWeights.Normal));
             for (int i = 0; i < top.Count; i++)
             {
                 var m = top[i];
@@ -170,7 +171,7 @@ namespace LB
                 var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 var tt = T(m.Titulo, "Segoe UI", apertado ? 27 : 30, white, FontWeights.Bold); tt.TextTrimming = TextTrimming.CharacterEllipsis; info.Children.Add(tt);
                 info.Children.Add(T(m.Artista, "Segoe UI", apertado ? 19 : 22, dim, FontWeights.Normal));
-                var shots = T(m.Shots == 0 ? "só no clima" : m.Shots + (m.Shots == 1 ? " shot" : " shots"), "Segoe UI", 26,
+                var shots = T(m.Shots == 0 ? L.T("só no clima", "just vibing") : m.Shots + (m.Shots == 1 ? " shot" : " shots"), "Segoe UI", 26,
                               m.Shots > 0 ? (Brush)pink : dim, FontWeights.Bold);
                 shots.VerticalAlignment = VerticalAlignment.Center; shots.Margin = new Thickness(16, 0, 0, 0);
                 Grid.SetColumn(info, 1); Grid.SetColumn(shots, 2);
@@ -179,8 +180,8 @@ namespace LB
             }
             string vibe = VibeDaNoite();
             var foot = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(80, 0, 80, 54) };
-            if (vibe.Length > 0) foot.Children.Add(T("vibe da noite: " + vibe, "Impact", 34, accB, FontWeights.Normal));
-            foot.Children.Add(T("LYRIC SHOT  ·  mod para PUKEY GODDESS SHOT TRICK", "Segoe UI", 20, dim, FontWeights.SemiBold));
+            if (vibe.Length > 0) foot.Children.Add(T(L.T("vibe da noite: ", "vibe of the night: ") + vibe, "Impact", 34, accB, FontWeights.Normal));
+            foot.Children.Add(T(L.T("LYRIC SHOT  ·  mod para PUKEY GODDESS SHOT TRICK", "LYRIC SHOT  ·  mod for PUKEY GODDESS SHOT TRICK"), "Segoe UI", 20, dim, FontWeights.SemiBold));
             root.Children.Add(foot);
 
             // se a trilha não couber em cima do rodapé, tira as últimas músicas até caber
@@ -210,31 +211,33 @@ namespace LB
     // ================================================================== estilos de fonte prontos
     public class FontPreset
     {
-        public string Id, Name, Font, Desc; public Color Base, Hi, Glow; public bool HasGlow, Rainbow, Upper, Italic;
-        static FontPreset M(string id, string name, string font, string desc, Color b, Color h, Color glow, bool hasGlow, bool rainbow, bool upper, bool italic)
+        public string Id, Font, NamePt, NameEn, DescPt, DescEn; public Color Base, Hi, Glow; public bool HasGlow, Rainbow, Upper, Italic;
+        public string Name { get { return L.T(NamePt, NameEn); } }
+        public string Desc { get { return L.T(DescPt, DescEn); } }
+        static FontPreset M(string id, string name, string nameEn, string font, string desc, string descEn, Color b, Color h, Color glow, bool hasGlow, bool rainbow, bool upper, bool italic)
         {
-            return new FontPreset { Id = id, Name = name, Font = font, Desc = desc, Base = b, Hi = h, Glow = glow, HasGlow = hasGlow, Rainbow = rainbow, Upper = upper, Italic = italic };
+            return new FontPreset { Id = id, NamePt = name, NameEn = nameEn, Font = font, DescPt = desc, DescEn = descEn, Base = b, Hi = h, Glow = glow, HasGlow = hasGlow, Rainbow = rainbow, Upper = upper, Italic = italic };
         }
         static Color C(byte r, byte g, byte b) { return Color.FromRgb(r, g, b); }
         public static readonly FontPreset[] All = {
-            M("auto",     "Automática",  "Segoe UI|Black",     "muda com a vibe da música", C(255,255,255), C(255,45,111),  Colors.Black,     false, true,  false, false),
-            M("limpa",    "Limpa",       "Segoe UI|Bold",      "simples e legível",         C(255,255,255), C(120,200,255), Colors.Black,     false, false, false, false),
-            M("neon",     "Neon",        "Bahnschrift|Bold",   "brilho rosa",               C(255,232,250), C(255,79,216),  C(255,30,170),    true,  false, false, false),
-            M("clipe",    "CLIPE",       "Impact",             "letra de videoclipe",       C(255,255,255), C(255,225,77),  Colors.Black,     false, false, true,  false),
-            M("arcoiris", "Arco-íris",   "Comic Sans MS|Bold", "cada palavra uma cor",      C(255,255,255), C(255,45,111),  Colors.Black,     false, true,  false, false),
-            M("karaoke",  "Karaokê",     "Arial|Black",        "acende azul ao cantar",     C(255,255,255), C(0,229,255),   C(0,110,255),     true,  false, false, false),
-            M("pordosol", "Pôr do sol",  "Georgia|Bold",       "laranja quente",            C(255,220,160), C(255,94,120),  C(255,110,30),    true,  false, false, true),
-            M("retro",    "RETRÔ",       "Consolas|Bold",      "terminal verde",            C(190,255,180), C(124,255,107), C(30,200,60),     true,  false, true,  false),
-            M("elegante", "Elegante",    "Gabriola|Bold",      "dourado clássico",          C(255,246,220), C(255,205,90),  Colors.Black,     false, false, false, false),
-            M("sonho",    "Sonho",       "Segoe Script|Bold",  "lilás flutuante",           C(238,228,255), C(190,150,255), C(140,90,255),    true,  false, false, false),
-            M("gibi",     "GIBI",        "Comic Sans MS|Bold", "balão de quadrinho",        C(255,255,255), C(255,220,0),   Colors.Black,     false, false, true,  false),
-            M("pichacao", "Pichação",    "Ink Free|Bold",      "rabiscado à mão",           C(225,255,205), C(140,255,60),  Colors.Black,     false, false, false, false),
-            M("grito",    "GRITO",       "Impact",             "vermelho que pulsa",        C(255,230,230), C(255,40,40),   C(210,0,0),       true,  false, true,  false),
-            M("maquina",  "Máquina",     "Courier New|Bold",   "máquina de escrever",       C(240,240,240), C(255,200,0),   Colors.Black,     false, false, false, false),
+            M("auto", "Automática", "Automatic",  "Segoe UI|Black",     "muda com a vibe da música", "changes with the song vibe", C(255,255,255), C(255,45,111),  Colors.Black,     false, true,  false, false),
+            M("limpa", "Limpa", "Clean",       "Segoe UI|Bold",      "simples e legível", "simple and readable",         C(255,255,255), C(120,200,255), Colors.Black,     false, false, false, false),
+            M("neon", "Neon", "Neon",        "Bahnschrift|Bold",   "brilho rosa", "pink glow",               C(255,232,250), C(255,79,216),  C(255,30,170),    true,  false, false, false),
+            M("clipe", "CLIPE", "CLIP",       "Impact",             "letra de videoclipe", "music video lyrics",       C(255,255,255), C(255,225,77),  Colors.Black,     false, false, true,  false),
+            M("arcoiris", "Arco-íris", "Rainbow",   "Comic Sans MS|Bold", "cada palavra uma cor", "every word a color",      C(255,255,255), C(255,45,111),  Colors.Black,     false, true,  false, false),
+            M("karaoke", "Karaokê", "Karaoke",     "Arial|Black",        "acende azul ao cantar", "lights up blue as you sing",     C(255,255,255), C(0,229,255),   C(0,110,255),     true,  false, false, false),
+            M("pordosol", "Pôr do sol", "Sunset",  "Georgia|Bold",       "laranja quente", "warm orange",            C(255,220,160), C(255,94,120),  C(255,110,30),    true,  false, false, true),
+            M("retro", "RETRÔ", "RETRO",       "Consolas|Bold",      "terminal verde", "green terminal",            C(190,255,180), C(124,255,107), C(30,200,60),     true,  false, true,  false),
+            M("elegante", "Elegante", "Elegant",    "Gabriola|Bold",      "dourado clássico", "classic gold",          C(255,246,220), C(255,205,90),  Colors.Black,     false, false, false, false),
+            M("sonho", "Sonho", "Dream",       "Segoe Script|Bold",  "lilás flutuante", "floating lilac",           C(238,228,255), C(190,150,255), C(140,90,255),    true,  false, false, false),
+            M("gibi", "GIBI", "COMIC",        "Comic Sans MS|Bold", "balão de quadrinho", "comic speech bubble",        C(255,255,255), C(255,220,0),   Colors.Black,     false, false, true,  false),
+            M("pichacao", "Pichação", "Graffiti",    "Ink Free|Bold",      "rabiscado à mão", "hand-scribbled",           C(225,255,205), C(140,255,60),  Colors.Black,     false, false, false, false),
+            M("grito", "GRITO", "SCREAM",       "Impact",             "vermelho que pulsa", "pulsing red",        C(255,230,230), C(255,40,40),   C(210,0,0),       true,  false, true,  false),
+            M("maquina", "Máquina", "Typewriter",     "Courier New|Bold",   "máquina de escrever", "typewriter",       C(240,240,240), C(255,200,0),   Colors.Black,     false, false, false, false),
             // fontes do próprio PUKEY GODDESS SHOT TRICK (gratuitas; ficam na pasta overlay\fontes)
-            M("taverna",  "Taverna",     "Amarante",           "fonte do jogo · gótica",    C(255,232,240), C(255,45,111),  C(140,0,55),      true,  false, false, false),
-            M("pukey",    "PUKEY",       "Jupiteroid|Bold",    "fonte do jogo · redondinha",C(255,240,250), C(255,79,170),  C(255,30,140),    true,  false, true,  false),
-            M("cartaz",   "Cartaz",      "Oswald|SemiBold",    "fonte do jogo · alta",      C(255,255,255), C(255,45,111),  Colors.Black,     false, false, true,  false),
+            M("taverna", "Taverna", "Tavern",     "Amarante",           "fonte do jogo · gótica", "game font · gothic",    C(255,232,240), C(255,45,111),  C(140,0,55),      true,  false, false, false),
+            M("pukey", "PUKEY", "PUKEY",       "Jupiteroid|Bold",    "fonte do jogo · redondinha", "game font · rounded",C(255,240,250), C(255,79,170),  C(255,30,140),    true,  false, true,  false),
+            M("cartaz", "Cartaz", "Poster",      "Oswald|SemiBold",    "fonte do jogo · alta", "game font · tall",      C(255,255,255), C(255,45,111),  Colors.Black,     false, false, true,  false),
         };
         public static FontPreset Find(string id)
         {
@@ -438,7 +441,23 @@ namespace LB
             var ic = U.Icon(); if (ic != null) Win.Icon = ic;
             Win.Closing += (s, e) => { e.Cancel = true; Hide(); };
             Win.KeyDown += (s, e) => { if (e.Key == Key.Escape) Hide(); };
+            L.Set(P.Idioma);
+            BuildUI();
+            Win.Width += 32; Win.Height += 32;
 
+            meter = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            meter.Tick += (s, e) => UpdateMeters();
+            Select("Fontes");
+            mix.Start();
+            Apply(false);
+        }
+
+        // monta a janela inteira; roda de novo quando o idioma muda
+        void BuildUI()
+        {
+            pages.Clear(); tabs.Clear(); refreshers.Clear(); cards.Clear();
+            gameBar = null; musicBar = null; somInfo = null; world3dInfo = null;
+            Win.Title = L.T("Painel do Lyric Shot", "Lyric Shot panel");
             var grid = new Grid();
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(64) });
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -452,10 +471,13 @@ namespace LB
             var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 0, 0) };
             title.Children.Add(new Border { Background = Pink, Padding = new Thickness(10, 1, 10, 3), RenderTransform = new RotateTransform(-3), Margin = new Thickness(0, 0, 14, 0),
                 Child = new TextBlock { Text = "LYRIC SHOT", FontFamily = U.Fam("Impact"), FontSize = 22, Foreground = White } });
-            title.Children.Add(new TextBlock { Text = "painel  ·  F8 no jogo ou Ctrl+Alt+A abre e fecha", FontSize = 13, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = L.T("painel  ·  F8 no jogo ou Ctrl+Alt+A abre e fecha", "panel  ·  F8 in game or Ctrl+Alt+A opens and closes"), FontSize = 13, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center });
             head.Children.Add(title);
-            var close = Btn("✕", Hide, 40); close.HorizontalAlignment = HorizontalAlignment.Right; close.Margin = new Thickness(0, 0, 14, 0); close.VerticalAlignment = VerticalAlignment.Center;
-            head.Children.Add(close);
+            var headRight = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            headRight.Children.Add(LangPicker());
+            var close = Btn("✕", Hide, 40); close.VerticalAlignment = VerticalAlignment.Center; close.Margin = new Thickness(12, 0, 0, 0);
+            headRight.Children.Add(close);
+            head.Children.Add(headRight);
             Grid.SetColumnSpan(head, 2); grid.Children.Add(head);
 
             // ---- abas
@@ -465,12 +487,12 @@ namespace LB
             var host = new Grid { Margin = new Thickness(22, 14, 18, 8) };
             Grid.SetRow(host, 1); Grid.SetColumn(host, 1); grid.Children.Add(host);
 
-            AddPage(side, host, "Fontes", "Aa", BuildFonts());
-            AddPage(side, host, "Letra", "≈", BuildLetra());
-            AddPage(side, host, "Efeitos", "✦", BuildEfeitos());
-            AddPage(side, host, "Volume", "♪", BuildVolume());
-            AddPage(side, host, "Resumo", "★", BuildResumo());
-            AddPage(side, host, "Atalhos", "⌨", BuildAtalhos());
+            AddPage(side, host, "Fontes", L.T("Fontes", "Fonts"), "Aa", BuildFonts());
+            AddPage(side, host, "Letra", L.T("Letra", "Lyrics"), "≈", BuildLetra());
+            AddPage(side, host, "Efeitos", L.T("Efeitos", "Effects"), "✦", BuildEfeitos());
+            AddPage(side, host, "Volume", "Volume", "♪", BuildVolume());
+            AddPage(side, host, "Resumo", L.T("Resumo", "Recap"), "★", BuildResumo());
+            AddPage(side, host, "Atalhos", L.T("Atalhos", "Shortcuts"), "⌨", BuildAtalhos());
 
             // ---- prévia + botões
             var foot = new Grid { Background = Side };
@@ -485,26 +507,54 @@ namespace LB
             prevA = new Run(); prevB = new Run();
             prevText = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.NoWrap };
             prevText.Inlines.Add(prevA); prevText.Inlines.Add(prevB);
-            prevInfo = new TextBlock { Text = "PRÉVIA", FontSize = 10, Foreground = Dim, Margin = new Thickness(10, 6, 0, 0) };
+            prevInfo = new TextBlock { Text = L.T("PRÉVIA", "PREVIEW"), FontSize = 10, Foreground = Dim, Margin = new Thickness(10, 6, 0, 0) };
             pg.Children.Add(prevText); pg.Children.Add(prevInfo);
             prevBox.Child = pg;
             foot.Children.Add(prevBox);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 18, 0) };
-            btns.Children.Add(Btn("Restaurar aba", ResetPage, 130));
-            var done = Btn("Pronto", Hide, 110); done.Background = Pink; done.Margin = new Thickness(10, 0, 0, 0);
+            btns.Children.Add(Btn(L.T("Restaurar aba", "Reset tab"), ResetPage, 130));
+            var done = Btn(L.T("Pronto", "Done"), Hide, 110); done.Background = Pink; done.Margin = new Thickness(10, 0, 0, 0);
             btns.Children.Add(done);
             Grid.SetColumn(btns, 1); foot.Children.Add(btns);
             Grid.SetRow(foot, 2); Grid.SetColumnSpan(foot, 2); grid.Children.Add(foot);
 
             Win.Content = new Border { Background = Bg, CornerRadius = new CornerRadius(14), BorderBrush = Pink, BorderThickness = new Thickness(0, 4, 0, 0), Child = grid, ClipToBounds = true,
                 Effect = new DropShadowEffect { BlurRadius = 30, ShadowDepth = 0, Opacity = 0.7 }, Margin = new Thickness(16) };
-            Win.Width += 32; Win.Height += 32;
+        }
 
-            meter = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-            meter.Tick += (s, e) => UpdateMeters();
-            Select("Fontes");
-            mix.Start();
-            Apply(false);
+        // seletor de idioma no topo: Auto (segue o Windows) · PT · EN
+        FrameworkElement LangPicker()
+        {
+            var wp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            wp.Children.Add(new TextBlock { Text = "🌐", FontSize = 15, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0),
+                                            ToolTip = L.T("Idioma do mod", "Mod language") });
+            string[] labels = { "Auto", "PT", "EN" }, values = { "auto", "pt", "en" };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                string v = values[i];
+                bool on = (P.Idioma ?? "auto") == v;
+                var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 3, 10, 4), Margin = new Thickness(0, 0, 5, 0), Cursor = Cursors.Hand,
+                    Background = on ? Pink : Card, BorderBrush = on ? Pink : Line, BorderThickness = new Thickness(1),
+                    ToolTip = v == "auto" ? L.T("Segue o idioma do Windows", "Follows the Windows language") : null,
+                    Child = new TextBlock { Text = labels[i], FontSize = 12, FontWeight = FontWeights.Bold, Foreground = White } };
+                b.MouseLeftButtonUp += (s, e) => SetLang(v);
+                wp.Children.Add(b);
+            }
+            return wp;
+        }
+
+        void SetLang(string v)
+        {
+            if ((P.Idioma ?? "auto") == v) return;
+            P.Idioma = v;
+            // remonta depois do clique terminar (o botão clicado some junto com a tela antiga)
+            Win.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                L.Set(v);
+                string keep = page;
+                BuildUI(); Select(keep); Refresh();
+                if (Changed != null) Changed(this, EventArgs.Empty);
+            }));
         }
 
         // ---------- ações
@@ -554,7 +604,7 @@ namespace LB
             if (prevText == null) return;
             var pr = FontPreset.Find(P.Preset);
             string spec = !string.IsNullOrEmpty(P.Fonte) ? P.Fonte : pr.Font;
-            string a = "a deusa levanta o copo ", b = "e sorri";
+            string a = L.T("a deusa levanta o copo ", "the goddess lifts "), b = L.T("e sorri", "her cup");
             if (pr.Upper) { a = a.ToUpper(); b = b.ToUpper(); }
             prevText.FontFamily = U.Fam(spec.Split('|')[0]); prevText.FontWeight = U.Weight(spec);
             prevText.FontStyle = pr.Italic ? FontStyles.Italic : FontStyles.Normal;
@@ -567,8 +617,8 @@ namespace LB
             prevB.Foreground = new SolidColorBrush(pr.Base);
             prevText.Effect = pr.HasGlow ? new DropShadowEffect { Color = pr.Glow, ShadowDepth = 0, BlurRadius = 16, Opacity = 1 }
                                          : new DropShadowEffect { Color = Colors.Black, ShadowDepth = 2, BlurRadius = 6, Opacity = 1 };
-            string fonte = !string.IsNullOrEmpty(P.Fonte) ? P.Fonte : (pr.Id == "auto" ? "muda com a vibe" : spec.Split('|')[0]);
-            prevInfo.Text = "PRÉVIA  ·  " + pr.Name.ToUpper() + "  ·  fonte: " + fonte + "  ·  " + (int)Math.Round(P.Tamanho * 100) + "%";
+            string fonte = !string.IsNullOrEmpty(P.Fonte) ? P.Fonte : (pr.Id == "auto" ? L.T("muda com a vibe", "changes with the vibe") : spec.Split('|')[0]);
+            prevInfo.Text = L.T("PRÉVIA  ·  ", "PREVIEW  ·  ") + pr.Name.ToUpper() + L.T("  ·  fonte: ", "  ·  font: ") + fonte + "  ·  " + (int)Math.Round(P.Tamanho * 100) + "%";
         }
 
         // ---------- peças de interface
@@ -586,11 +636,11 @@ namespace LB
         static TextBlock H(string text) { return new TextBlock { Text = text, FontFamily = U.Fam("Impact"), FontSize = 16, Foreground = Pink, Margin = new Thickness(0, 14, 0, 8) }; }
         static TextBlock Note(string text) { return new TextBlock { Text = text, FontSize = 12.5, Foreground = Dim, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 6) }; }
 
-        void AddPage(StackPanel side, Grid host, string name, string icon, FrameworkElement content)
+        void AddPage(StackPanel side, Grid host, string name, string label, string icon, FrameworkElement content)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             row.Children.Add(new TextBlock { Text = icon, Width = 28, FontSize = 17, Foreground = Pink, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(new TextBlock { Text = name, FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = label, FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
             var tab = new Border { Child = row, Padding = new Thickness(14, 10, 10, 10), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 0, 4), Cursor = Cursors.Hand,
                                    BorderThickness = new Thickness(4, 0, 0, 0), BorderBrush = Brushes.Transparent, Background = Brushes.Transparent };
             tab.MouseLeftButtonUp += (s, e) => Select(name);
@@ -674,7 +724,7 @@ namespace LB
             {
                 if (shown == (on ? 1 : 0)) return;
                 shown = on ? 1 : 0;
-                state.Text = on ? "LIGADO" : "DESLIGADO";
+                state.Text = on ? L.T("LIGADO", "ON") : L.T("DESLIGADO", "OFF");
                 state.Foreground = on ? (Brush)Pink : Dim;
                 double x = on ? 27 : 3; var c = on ? SwOn : SwOff;
                 if (anim)
@@ -700,9 +750,9 @@ namespace LB
         FrameworkElement BuildFonts()
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Escolha o visual da letra", FontSize = 22, FontWeight = FontWeights.Bold });
-            sp.Children.Add(Note("Cada botão já mostra o estilo. A letra na tela muda na hora (o movimento continua seguindo a vibe da música)."));
-            sp.Children.Add(H("ESTILOS PRONTOS"));
+            sp.Children.Add(new TextBlock { Text = L.T("Escolha o visual da letra", "Pick the lyrics look"), FontSize = 22, FontWeight = FontWeights.Bold });
+            sp.Children.Add(Note(L.T("Cada botão já mostra o estilo. A letra na tela muda na hora (o movimento continua seguindo a vibe da música).", "Each button previews its style. The lyrics on screen change right away (the motion still follows the song vibe).")));
+            sp.Children.Add(H(L.T("ESTILOS PRONTOS", "READY-MADE STYLES")));
             var wp = new WrapPanel();
             foreach (var pr in FontPreset.All)
             {
@@ -736,14 +786,14 @@ namespace LB
             });
             sp.Children.Add(wp);
 
-            sp.Children.Add(H("OU QUALQUER FONTE DO SEU PC"));
-            sp.Children.Add(Note("Ela vale por cima do estilo escolhido (as cores e o brilho continuam do estilo)."));
+            sp.Children.Add(H(L.T("OU QUALQUER FONTE DO SEU PC", "OR ANY FONT ON YOUR PC")));
+            sp.Children.Add(Note(L.T("Ela vale por cima do estilo escolhido (as cores e o brilho continuam do estilo).", "It overrides the chosen style (colors and glow still come from the style).")));
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var clear = Btn("Usar a fonte do estilo", () => Set(() => P.Fonte = ""), 0);
+            var clear = Btn(L.T("Usar a fonte do estilo", "Use the style font"), () => Set(() => P.Fonte = ""), 0);
             DockPanel.SetDock(clear, Dock.Right); clear.Margin = new Thickness(10, 0, 0, 0);
             row.Children.Add(clear);
             search = new TextBox { FontSize = 15, Padding = new Thickness(10, 6, 10, 6), Background = Card, Foreground = White, CaretBrush = White, BorderBrush = Line, BorderThickness = new Thickness(1) };
-            var ph = new TextBlock { Text = "procurar fonte...", Foreground = Dim, FontSize = 15, Margin = new Thickness(13, 7, 0, 0), IsHitTestVisible = false };
+            var ph = new TextBlock { Text = L.T("procurar fonte...", "search fonts..."), Foreground = Dim, FontSize = 15, Margin = new Thickness(13, 7, 0, 0), IsHitTestVisible = false };
             var sg = new Grid(); sg.Children.Add(search); sg.Children.Add(ph);
             row.Children.Add(sg);
             sp.Children.Add(row);
@@ -778,29 +828,29 @@ namespace LB
         FrameworkElement BuildLetra()
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Como a letra aparece", FontSize = 22, FontWeight = FontWeights.Bold });
-            sp.Children.Add(H("TAMANHO"));
-            sp.Children.Add(SliderRow("Tamanho da letra", 0.6, 1.6, () => P.Tamanho, v => P.Tamanho = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
+            sp.Children.Add(new TextBlock { Text = L.T("Como a letra aparece", "How the lyrics show up"), FontSize = 22, FontWeight = FontWeights.Bold });
+            sp.Children.Add(H(L.T("TAMANHO", "SIZE")));
+            sp.Children.Add(SliderRow(L.T("Tamanho da letra", "Lyrics size"), 0.6, 1.6, () => P.Tamanho, v => P.Tamanho = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
 
-            sp.Children.Add(H("VIBE  ·  como a letra dança"));
-            sp.Children.Add(Chips(new[] { "Automática", "Calma", "Dançante", "Pesada", "Agitada" }, new[] { "Auto", "Calma", "Dancante", "Pesada", "Agitada" },
+            sp.Children.Add(H(L.T("VIBE  ·  como a letra dança", "VIBE  ·  how the lyrics dance")));
+            sp.Children.Add(Chips(L.En ? new[] { "Automatic", "Chill", "Groovy", "Heavy", "Hyped" } : new[] { "Automática", "Calma", "Dançante", "Pesada", "Agitada" }, new[] { "Auto", "Calma", "Dancante", "Pesada", "Agitada" },
                 () => P.Vibe, v => P.Vibe = v));
-            sp.Children.Add(Note("Automática: o mod escuta a música e escolhe sozinho. Calma = flutua devagar · Dançante = pula no tempo · Pesada = batidão, cai com impacto e treme no grave · Agitada = rápida, desliza e vibra."));
+            sp.Children.Add(Note(L.T("Automática: o mod escuta a música e escolhe sozinho. Calma = flutua devagar · Dançante = pula no tempo · Pesada = batidão, cai com impacto e treme no grave · Agitada = rápida, desliza e vibra.", "Automatic: the mod listens to the song and picks by itself. Chill = floats slowly · Groovy = bounces on the beat · Heavy = big beat, drops hard and shakes on the bass · Hyped = fast, slides and buzzes.")));
 
-            sp.Children.Add(H("MODO KARAOKÊ"));
-            sp.Children.Add(Check("Modo karaokê: letra embaixo, pintando no ritmo, pra cantar junto", () => P.Karaoke, v => P.Karaoke = v));
-            sp.Children.Add(Note("A linha que está sendo cantada fica grande e vai se pintando com a cor da fonte escolhida; a próxima aparece logo abaixo e, antes de a voz voltar, três bolinhas contam o tempo. A letra não embaralha, mesmo bêbada (só balança um pouco). Ctrl+Alt+K liga e desliga a qualquer hora."));
+            sp.Children.Add(H(L.T("MODO KARAOKÊ", "KARAOKE MODE")));
+            sp.Children.Add(Check(L.T("Modo karaokê: letra embaixo, pintando no ritmo, pra cantar junto", "Karaoke mode: lyrics at the bottom, filling in with the rhythm, to sing along"), () => P.Karaoke, v => P.Karaoke = v));
+            sp.Children.Add(Note(L.T("A linha que está sendo cantada fica grande e vai se pintando com a cor da fonte escolhida; a próxima aparece logo abaixo e, antes de a voz voltar, três bolinhas contam o tempo. A letra não embaralha, mesmo bêbada (só balança um pouco). Ctrl+Alt+K liga e desliga a qualquer hora.", "The line being sung gets big and fills in with the chosen font color; the next one shows right below and, before the vocals come back, three dots count you in. The lyrics do not scramble, even when drunk (they only sway a little). Ctrl+Alt+K toggles it anytime.")));
 
-            sp.Children.Add(H("POSIÇÃO NA TELA"));
-            sp.Children.Add(Note("\"Viva\" sorteia um jeito diferente a cada pedaço da música, conforme a vibe. Os outros deixam a letra sempre do mesmo jeito."));
-            sp.Children.Add(Chips(new[] { "Viva (segue a vibe)", "Arco na cabeça", "Esquerda", "Direita", "Embaixo", "Espalhada",
-                                          "Onda", "Escada", "Pilha", "Adesivos", "Manchete" },
+            sp.Children.Add(H(L.T("POSIÇÃO NA TELA", "POSITION ON SCREEN")));
+            sp.Children.Add(Note(L.T("\"Viva\" sorteia um jeito diferente a cada pedaço da música, conforme a vibe. Os outros deixam a letra sempre do mesmo jeito.", "\"Live\" picks a different layout for each part of the song, based on the vibe. The others keep the lyrics the same way all the time.")));
+            sp.Children.Add(Chips(L.En ? new[] { "Live (follows the vibe)", "Arc on the head", "Left", "Right", "Bottom", "Scattered", "Wave", "Stairs", "Stack", "Stickers", "Headline" }
+                                     : new[] { "Viva (segue a vibe)", "Arco na cabeça", "Esquerda", "Direita", "Embaixo", "Espalhada", "Onda", "Escada", "Pilha", "Adesivos", "Manchete" },
                 new[] { "Vivo", "Arco", "Esquerda", "Direita", "Baixo", "Espalhado", "Onda", "Escada", "Pilha", "Adesivos", "Manchete" }, () => P.Modo, v => P.Modo = v));
-            sp.Children.Add(Note("Para encaixar o arco em volta da cabeça da personagem: Ctrl+Alt+C, depois I J K L movem, U O mudam o tamanho, C salva."));
+            sp.Children.Add(Note(L.T("Para encaixar o arco em volta da cabeça da personagem: Ctrl+Alt+C, depois I J K L movem, U O mudam o tamanho, C salva.", "To fit the arc around the character's head: Ctrl+Alt+C, then I J K L move it, U O change the size, C saves.")));
 
-            sp.Children.Add(H("SINCRONIA"));
-            sp.Children.Add(Note("Letra adiantada ou atrasada? Ctrl+Alt+vírgula atrasa e Ctrl+Alt+ponto adianta (0,25 s por toque). O ajuste fica guardado só pra aquela música."));
-            sp.Children.Add(Check("Letra lerda: bêbada, a letra atrasa um pouquinho de propósito", () => P.LetraLerda, v => P.LetraLerda = v));
+            sp.Children.Add(H(L.T("SINCRONIA", "SYNC")));
+            sp.Children.Add(Note(L.T("Letra adiantada ou atrasada? Ctrl+Alt+vírgula atrasa e Ctrl+Alt+ponto adianta (0,25 s por toque). O ajuste fica guardado só pra aquela música.", "Lyrics early or late? Ctrl+Alt+comma and Ctrl+Alt+period shift them by 0.25 s per press. The adjustment is saved for that song only.")));
+            sp.Children.Add(Check(L.T("Letra lerda: bêbada, a letra atrasa um pouquinho de propósito", "Sluggish lyrics: when drunk, the lyrics lag a tiny bit on purpose"), () => P.LetraLerda, v => P.LetraLerda = v));
             return Scroll(sp);
         }
 
@@ -828,12 +878,12 @@ namespace LB
         FrameworkElement BuildVolume()
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Jogo x sua música", FontSize = 22, FontWeight = FontWeights.Bold });
-            sp.Children.Add(Note("Deixe a trilha do jogo e a sua playlist (Spotify, YouTube Music no navegador...) na altura certa, sem sair do jogo."));
-            sp.Children.Add(Check("Deixar o mod controlar o volume do jogo e da música", () => P.MixOn, v => P.MixOn = v));
+            sp.Children.Add(new TextBlock { Text = L.T("Jogo x sua música", "Game vs your music"), FontSize = 22, FontWeight = FontWeights.Bold });
+            sp.Children.Add(Note(L.T("Deixe a trilha do jogo e a sua playlist (Spotify, YouTube Music no navegador...) na altura certa, sem sair do jogo.", "Set the game soundtrack and your playlist (Spotify, YouTube Music in the browser...) to the right level without leaving the game.")));
+            sp.Children.Add(Check(L.T("Deixar o mod controlar o volume do jogo e da música", "Let the mod control the game and music volume"), () => P.MixOn, v => P.MixOn = v));
 
-            sp.Children.Add(H("PRIORIDADE RÁPIDA"));
-            sp.Children.Add(Chips(new[] { "Jogo na frente", "Equilibrado", "Minha música na frente", "Só minha música" }, new[] { "jogo", "eq", "musica", "so" },
+            sp.Children.Add(H(L.T("PRIORIDADE RÁPIDA", "QUICK PRIORITY")));
+            sp.Children.Add(Chips(new[] { L.T("Jogo na frente", "Game first"), L.T("Equilibrado", "Balanced"), L.T("Minha música na frente", "My music first"), L.T("Só minha música", "Only my music") }, new[] { "jogo", "eq", "musica", "so" },
                 () =>
                 {
                     if (!P.MixOn) return "";
@@ -852,27 +902,27 @@ namespace LB
                     else { P.VolJogo = 0; P.VolMusica = 1; }
                 }));
 
-            sp.Children.Add(H("AJUSTE FINO"));
-            sp.Children.Add(AppRow("Jogo", out gameBar, out gameInfo, () => P.VolJogo, v => P.VolJogo = v));
-            sp.Children.Add(AppRow("Sua música", out musicBar, out musicInfo, () => P.VolMusica, v => P.VolMusica = v));
+            sp.Children.Add(H(L.T("AJUSTE FINO", "FINE TUNING")));
+            sp.Children.Add(AppRow(L.T("Jogo", "Game"), out gameBar, out gameInfo, () => P.VolJogo, v => P.VolJogo = v));
+            sp.Children.Add(AppRow(L.T("Sua música", "Your music"), out musicBar, out musicInfo, () => P.VolMusica, v => P.VolMusica = v));
 
-            sp.Children.Add(H("DENTRO DO JOGO (CADA SOM SEPARADO)"));
-            sp.Children.Add(Note("Aqui o mod mexe direto nos canais de som do jogo: dá pra baixar a trilha do jogo sem baixar a voz da personagem. Com a música do jogo mais baixa, a sua playlist manda no ritmo das letras."));
-            sp.Children.Add(SliderRow("Música do jogo", 0, 1, () => P.VolBGM, v => P.VolBGM = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
-            sp.Children.Add(SliderRow("Voz da personagem", 0, 1, () => P.VolVoz, v => P.VolVoz = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
-            sp.Children.Add(SliderRow("Efeitos do jogo", 0, 1, () => P.VolSE, v => P.VolSE = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
-            sp.Children.Add(Chips(new[] { "Tudo normal", "Sem música do jogo", "Só a voz dela" }, new[] { "normal", "semmusica", "sovoz" },
+            sp.Children.Add(H(L.T("DENTRO DO JOGO (CADA SOM SEPARADO)", "INSIDE THE GAME (EACH SOUND SEPARATELY)")));
+            sp.Children.Add(Note(L.T("Aqui o mod mexe direto nos canais de som do jogo: dá pra baixar a trilha do jogo sem baixar a voz da personagem. Com a música do jogo mais baixa, a sua playlist manda no ritmo das letras.", "Here the mod changes the game's own sound channels: you can lower the soundtrack without lowering the character's voice. With the game music lower, your playlist drives the lyrics rhythm.")));
+            sp.Children.Add(SliderRow(L.T("Música do jogo", "Game music"), 0, 1, () => P.VolBGM, v => P.VolBGM = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
+            sp.Children.Add(SliderRow(L.T("Voz da personagem", "Character voice"), 0, 1, () => P.VolVoz, v => P.VolVoz = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
+            sp.Children.Add(SliderRow(L.T("Efeitos do jogo", "Game effects"), 0, 1, () => P.VolSE, v => P.VolSE = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
+            sp.Children.Add(Chips(new[] { L.T("Tudo normal", "All normal"), L.T("Sem música do jogo", "No game music"), L.T("Só a voz dela", "Only her voice") }, new[] { "normal", "semmusica", "sovoz" },
                 () => Near(P.VolBGM, 1) && Near(P.VolVoz, 1) && Near(P.VolSE, 1) ? "normal" : Near(P.VolBGM, 0) && Near(P.VolVoz, 1) && Near(P.VolSE, 1) ? "semmusica" : Near(P.VolBGM, 0) && Near(P.VolVoz, 1) && Near(P.VolSE, 0) ? "sovoz" : "",
                 v => { if (v == "normal") { P.VolBGM = 1; P.VolVoz = 1; P.VolSE = 1; } else if (v == "semmusica") { P.VolBGM = 0; P.VolVoz = 1; P.VolSE = 1; } else { P.VolBGM = 0; P.VolVoz = 1; P.VolSE = 0; } }));
             somInfo = new TextBlock { FontSize = 12.5, Foreground = Pink, Margin = new Thickness(0, 2, 0, 6), TextWrapping = TextWrapping.Wrap };
             sp.Children.Add(somInfo);
 
-            sp.Children.Add(H("AUTOMÁTICO"));
-            sp.Children.Add(Check("Abaixar o jogo sozinho enquanto a minha música estiver tocando (volta quando ela pausa)", () => P.Abaixar, v => { P.Abaixar = v; if (v) P.MixOn = true; }));
-            sp.Children.Add(SliderRow("Jogo abaixa para", 0, 1, () => P.NivelAbaixar, v => P.NivelAbaixar = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
+            sp.Children.Add(H(L.T("AUTOMÁTICO", "AUTOMATIC")));
+            sp.Children.Add(Check(L.T("Abaixar o jogo sozinho enquanto a minha música estiver tocando (volta quando ela pausa)", "Lower the game automatically while my music is playing (comes back when it pauses)"), () => P.Abaixar, v => { P.Abaixar = v; if (v) P.MixOn = true; }));
+            sp.Children.Add(SliderRow(L.T("Jogo abaixa para", "Game lowers to"), 0, 1, () => P.NivelAbaixar, v => P.NivelAbaixar = Math.Round(v, 2), v => (int)Math.Round(v * 100) + "%"));
             duckInfo = new TextBlock { FontSize = 12.5, Foreground = Pink, Margin = new Thickness(0, 2, 0, 6) };
             sp.Children.Add(duckInfo);
-            sp.Children.Add(Note("O \"Jogo\" lá de cima e o automático funcionam como o Mixer de Volume do Windows: mexem no jogo inteiro. Para baixar só a trilha ou só a voz, use os controles de \"Dentro do jogo\". Desligar a caixinha lá em cima devolve o controle para o Windows."));
+            sp.Children.Add(Note(L.T("O \"Jogo\" lá de cima e o automático funcionam como o Mixer de Volume do Windows: mexem no jogo inteiro. Para baixar só a trilha ou só a voz, use os controles de \"Dentro do jogo\". Desligar a caixinha lá em cima devolve o controle para o Windows.", "\"Game\" above and the automatic option work like the Windows Volume Mixer: they change the whole game. To lower only the soundtrack or only the voice, use the \"Inside the game\" controls. Turning off the switch at the top gives control back to Windows.")));
             return Scroll(sp);
         }
 
@@ -895,32 +945,32 @@ namespace LB
         FrameworkElement BuildEfeitos()
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Efeitos", FontSize = 22, FontWeight = FontWeights.Bold });
+            sp.Children.Add(new TextBlock { Text = L.T("Efeitos", "Effects"), FontSize = 22, FontWeight = FontWeights.Bold });
 
-            sp.Children.Add(H("LETRA NO MUNDO 3D"));
-            sp.Children.Add(Check("A letra fica presa no cenário (virando a câmera, ela fica pra trás)", () => P.Mundo3D, v => P.Mundo3D = v));
-            sp.Children.Add(SliderRow("Distância", 150, 700, () => P.Distancia3D, v => P.Distancia3D = Math.Round(v), v => (v / 100).ToString("0.0") + " m"));
-            sp.Children.Add(Note("Igual ao mod de letras do Minecraft: cada linha nasce no ar, na frente de onde a câmera está olhando, e fica parada ali no mundo. Vire a câmera e ela sai da tela; chegue perto e ela cresce. Só funciona com o jogo aberto (precisa do mod LyricShot)."));
+            sp.Children.Add(H(L.T("LETRA NO MUNDO 3D", "LYRICS IN THE 3D WORLD")));
+            sp.Children.Add(Check(L.T("A letra fica presa no cenário (virando a câmera, ela fica pra trás)", "Lyrics stick to the scenery (turn the camera and they stay behind)"), () => P.Mundo3D, v => P.Mundo3D = v));
+            sp.Children.Add(SliderRow(L.T("Distância", "Distance"), 150, 700, () => P.Distancia3D, v => P.Distancia3D = Math.Round(v), v => (v / 100).ToString("0.0", L.En ? CultureInfo.InvariantCulture : new CultureInfo("pt-BR")) + " m"));
+            sp.Children.Add(Note(L.T("Igual ao mod de letras do Minecraft: cada linha nasce no ar, na frente de onde a câmera está olhando, e fica parada ali no mundo. Vire a câmera e ela sai da tela; chegue perto e ela cresce. Só funciona com o jogo aberto (precisa do mod LyricShot).", "Like the Minecraft lyrics mods: each line appears in the air, in front of where the camera is looking, and stays there in the world. Turn the camera and it leaves the screen; get closer and it grows. Only works with the game open (needs the LyricShot mod).")));
             world3dInfo = new TextBlock { FontSize = 12.5, Foreground = Pink, Margin = new Thickness(0, 0, 0, 4) };
             sp.Children.Add(world3dInfo);
 
-            sp.Children.Add(H("CORES DA CAPA DO ÁLBUM"));
-            sp.Children.Add(Check("A letra pega as cores da capa da música que está tocando", () => P.CoresCapa, v => P.CoresCapa = v));
+            sp.Children.Add(H(L.T("CORES DA CAPA DO ÁLBUM", "ALBUM COVER COLORS")));
+            sp.Children.Add(Check(L.T("A letra pega as cores da capa da música que está tocando", "Lyrics take the colors of the current song's album cover"), () => P.CoresCapa, v => P.CoresCapa = v));
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 4) };
             swatches = new StackPanel { Orientation = Orientation.Horizontal };
             coverInfo = new TextBlock { FontSize = 12.5, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
             row.Children.Add(swatches); row.Children.Add(coverInfo);
             sp.Children.Add(row);
-            sp.Children.Add(Note("Vale para o estilo de fonte \"Automática\". Os estilos prontos (Neon, Retrô...) mantêm as cores deles."));
+            sp.Children.Add(Note(L.T("Vale para o estilo de fonte \"Automática\". Os estilos prontos (Neon, Retrô...) mantêm as cores deles.", "Applies to the \"Automatic\" font style. Ready-made styles (Neon, Retro...) keep their own colors.")));
 
-            sp.Children.Add(H("AVISO DE MÚSICA NOVA"));
-            sp.Children.Add(Check("Mostrar a música nova no canto superior direito", () => P.AvisoMusica, v => P.AvisoMusica = v));
-            sp.Children.Add(Note("Quando a música troca, um cartãozinho com o nome e o artista desliza no canto da tela por alguns segundos."));
+            sp.Children.Add(H(L.T("AVISO DE MÚSICA NOVA", "NEW SONG NOTICE")));
+            sp.Children.Add(Check(L.T("Mostrar a música nova no canto superior direito", "Show the new song in the top right corner"), () => P.AvisoMusica, v => P.AvisoMusica = v));
+            sp.Children.Add(Note(L.T("Quando a música troca, um cartãozinho com o nome e o artista desliza no canto da tela por alguns segundos.", "When the song changes, a small card with the title and artist slides in at the corner for a few seconds.")));
 
-            sp.Children.Add(H("APAGÃO (TELA PISCANDO PRETO)"));
-            sp.Children.Add(Check("Apagão: a tela pisca preto quando estiver muito bêbada ou vomitar", () => P.Apagao, v => P.Apagao = v));
-            sp.Children.Add(Note("No nível PUKEY a tela escurece de repente por um instante e a letra some por alguns segundos, como se tivesse perdido o fio da meada. Também acontece quando ela vomita."));
-            var test = Btn("Testar apagão agora", () => { Hide(); ov.Apagao(); }, 0);
+            sp.Children.Add(H(L.T("APAGÃO (TELA PISCANDO PRETO)", "BLACKOUT (SCREEN FLASHING BLACK)")));
+            sp.Children.Add(Check(L.T("Apagão: a tela pisca preto quando estiver muito bêbada ou vomitar", "Blackout: the screen flashes black when very drunk or puking"), () => P.Apagao, v => P.Apagao = v));
+            sp.Children.Add(Note(L.T("No nível PUKEY a tela escurece de repente por um instante e a letra some por alguns segundos, como se tivesse perdido o fio da meada. Também acontece quando ela vomita.", "At PUKEY level the screen suddenly goes dark for a moment and the lyrics vanish for a few seconds, like you lost the plot. It also happens when she pukes.")));
+            var test = Btn(L.T("Testar apagão agora", "Test blackout now"), () => { Hide(); ov.Apagao(); }, 0);
             test.HorizontalAlignment = HorizontalAlignment.Left;
             sp.Children.Add(test);
 
@@ -932,25 +982,25 @@ namespace LB
         FrameworkElement BuildResumo()
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Resumo da noitada", FontSize = 22, FontWeight = FontWeights.Bold });
-            sp.Children.Add(Note("Quando o jogo fecha, o mod monta um cartão com seus números da noite, pronto pra postar. Fica salvo em Imagens \\ Lyric Shot."));
-            sp.Children.Add(Check("Gerar e salvar a imagem do resumo quando o jogo fechar", () => P.ResumoAuto, v => P.ResumoAuto = v));
-            sp.Children.Add(Note("Desligado, nenhuma imagem é criada nem salva no seu PC (os números continuam aparecendo aqui embaixo)."));
-            sp.Children.Add(H("ATÉ AGORA"));
+            sp.Children.Add(new TextBlock { Text = L.T("Resumo da noitada", "Night recap"), FontSize = 22, FontWeight = FontWeights.Bold });
+            sp.Children.Add(Note(L.T("Quando o jogo fecha, o mod monta um cartão com seus números da noite, pronto pra postar. Fica salvo em Imagens \\ Lyric Shot.", "When the game closes, the mod makes a card with your numbers for the night, ready to post. It is saved in Pictures \\ Lyric Shot.")));
+            sp.Children.Add(Check(L.T("Gerar e salvar a imagem do resumo quando o jogo fechar", "Create and save the recap image when the game closes"), () => P.ResumoAuto, v => P.ResumoAuto = v));
+            sp.Children.Add(Note(L.T("Desligado, nenhuma imagem é criada nem salva no seu PC (os números continuam aparecendo aqui embaixo).", "When off, no image is created or saved on your PC (the numbers still show below).")));
+            sp.Children.Add(H(L.T("ATÉ AGORA", "SO FAR")));
             resumoStats = new TextBlock { FontSize = 15, LineHeight = 24, Foreground = White };
             sp.Children.Add(resumoStats);
-            sp.Children.Add(H("A TRILHA DO PORRE"));
+            sp.Children.Add(H(L.T("A TRILHA DO PORRE", "THE HANGOVER PLAYLIST")));
             resumoTop = new TextBlock { FontSize = 14, LineHeight = 22, Foreground = White, TextWrapping = TextWrapping.Wrap };
             sp.Children.Add(resumoTop);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
-            var gen = Btn("Gerar cartão agora", () =>
+            var gen = Btn(L.T("Gerar cartão agora", "Create card now"), () =>
             {
-                try { string p = ov.Sessao.SalvarCartao(); resumoMsg.Text = "salvo: " + p; Process.Start(p); }
-                catch (Exception ex) { resumoMsg.Text = "erro: " + ex.Message; }
+                try { string p = ov.Sessao.SalvarCartao(); resumoMsg.Text = L.T("salvo: ", "saved: ") + p; Process.Start(p); }
+                catch (Exception ex) { resumoMsg.Text = L.T("erro: ", "error: ") + ex.Message; }
             }, 0);
             gen.Background = Pink;
             btns.Children.Add(gen);
-            var open = Btn("Abrir pasta", () => { System.IO.Directory.CreateDirectory(Sessao.Pasta); Process.Start(Sessao.Pasta); }, 0);
+            var open = Btn(L.T("Abrir pasta", "Open folder"), () => { System.IO.Directory.CreateDirectory(Sessao.Pasta); Process.Start(Sessao.Pasta); }, 0);
             open.Margin = new Thickness(10, 0, 0, 0);
             btns.Children.Add(open);
             sp.Children.Add(btns);
@@ -964,14 +1014,14 @@ namespace LB
             if (somInfo != null)
             {
                 string ss = ""; try { if (System.IO.File.Exists(SomStatusFile) && (DateTime.Now - System.IO.File.GetLastWriteTime(SomStatusFile)).TotalSeconds < 30) ss = System.IO.File.ReadAllText(SomStatusFile).Trim(); } catch { }
-                somInfo.Text = ss.Length > 0 ? "som do jogo: " + ss : "som do jogo: esperando o jogo abrir (precisa do mod LyricShot)";
+                somInfo.Text = ss.Length > 0 ? L.T("som do jogo: ", "game sound: ") + ss : L.T("som do jogo: esperando o jogo abrir (precisa do mod LyricShot)", "game sound: waiting for the game to open (needs the LyricShot mod)");
             }
             if (world3dInfo != null)
             {
                 var c3 = ov.Cam3;
                 world3dInfo.Text = !P.Mundo3D ? "" : ov.Stage.WorldLive(ov.Now)
-                    ? string.Format(CultureInfo.InvariantCulture, "ligado · câmera olhando pra {0:0}° · FOV {1:0}°{2}", c3.Yaw, c3.Fov, c3.Ortho ? " (2D)" : "")
-                    : "esperando a câmera do jogo (abra o jogo; fora dele a letra fica no lugar de sempre)";
+                    ? string.Format(CultureInfo.InvariantCulture, L.T("ligado · câmera olhando pra {0:0}° · FOV {1:0}°{2}", "on · camera facing {0:0}° · FOV {1:0}°{2}"), c3.Yaw, c3.Fov, c3.Ortho ? " (2D)" : "")
+                    : L.T("esperando a câmera do jogo (abra o jogo; fora dele a letra fica no lugar de sempre)", "waiting for the game camera (open the game; outside it the lyrics stay in the usual place)");
             }
             var cp = ov.Stage.CoverPal;
             if (swatches.Tag != cp)
@@ -979,16 +1029,16 @@ namespace LB
                 swatches.Tag = cp; swatches.Children.Clear();
                 if (cp != null) foreach (var c in cp) swatches.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Margin = new Thickness(0, 0, 6, 0), Background = new SolidColorBrush(c), BorderBrush = Line, BorderThickness = new Thickness(1) });
             }
-            coverInfo.Text = cp != null ? "cores da música atual" : "(sem capa colorida na música atual)";
+            coverInfo.Text = cp != null ? L.T("cores da música atual", "current song colors") : L.T("(sem capa colorida na música atual)", "(no colorful cover for the current song)");
 
             var s = ov.Sessao;
-            resumoStats.Text = string.Format("{0} de rolê  ·  {1} shots  ·  pico {2}% ({3})\n{4} no nível PUKEY  ·  {5} vômitos  ·  {6} apagões{7}",
+            resumoStats.Text = string.Format(L.T("{0} de rolê  ·  {1} shots  ·  pico {2}% ({3})\n{4} no nível PUKEY  ·  {5} vômitos  ·  {6} apagões{7}", "{0} out  ·  {1} shots  ·  peak {2}% ({3})\n{4} at PUKEY level  ·  {5} pukes  ·  {6} blackouts{7}"),
                 Sessao.Duracao(s.Segundos), s.Shots, (int)Math.Round(s.Pico * 100), Sessao.Nivel(s.Pico), Sessao.Tempo(s.SegPukey), s.Vomitos, s.Apagoes,
-                s.VibeDaNoite().Length > 0 ? "\nvibe da noite: " + s.VibeDaNoite() : "");
+                s.VibeDaNoite().Length > 0 ? L.T("\nvibe da noite: ", "\nvibe of the night: ") + s.VibeDaNoite() : "");
             var top = s.Top(5);
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < top.Count; i++) sb.AppendLine((i + 1) + ".  " + top[i].Titulo + " — " + top[i].Artista + "   (" + top[i].Shots + " shots, " + Sessao.Tempo(top[i].Segundos) + ")");
-            resumoTop.Text = top.Count > 0 ? sb.ToString().TrimEnd() : "nenhuma música ainda";
+            resumoTop.Text = top.Count > 0 ? sb.ToString().TrimEnd() : L.T("nenhuma música ainda", "no songs yet");
         }
 
         void UpdateMeters()
@@ -998,24 +1048,24 @@ namespace LB
             double w1 = ((FrameworkElement)gameBar.Parent).ActualWidth, w2 = ((FrameworkElement)musicBar.Parent).ActualWidth;
             gameBar.Width = Math.Max(0, w1 * U.Clamp(Math.Sqrt(mix.GamePeak)));
             musicBar.Width = Math.Max(0, w2 * U.Clamp(Math.Sqrt(mix.MusicPeak)));
-            gameInfo.Text = mix.GameFound ? "PUKEY GODDESS  ·  " + (mix.GamePeak > 0.01 ? "tocando" : "em silêncio") + (mix.GameNow >= 0 ? "  ·  Windows: " + (int)Math.Round(mix.GameNow * 100) + "%" : "")
-                                          : "jogo não está tocando som agora";
-            musicInfo.Text = mix.MusicApps.Length > 0 ? mix.MusicApps + "  ·  " + (mix.MusicPeak > 0.01 ? "tocando" : "pausado") : "nenhum player de música aberto";
-            duckInfo.Text = !P.Abaixar ? "" : (mix.Ducking ? "▼ jogo abaixado agora porque sua música está tocando" : "aguardando sua música tocar...");
-            if (mix.Error.Length > 0) musicInfo.Text += "  (erro: " + mix.Error + ")";
+            gameInfo.Text = mix.GameFound ? "PUKEY GODDESS  ·  " + (mix.GamePeak > 0.01 ? L.T("tocando", "playing") : L.T("em silêncio", "silent")) + (mix.GameNow >= 0 ? "  ·  Windows: " + (int)Math.Round(mix.GameNow * 100) + "%" : "")
+                                          : L.T("jogo não está tocando som agora", "game is not playing sound right now");
+            musicInfo.Text = mix.MusicApps.Length > 0 ? mix.MusicApps + "  ·  " + (mix.MusicPeak > 0.01 ? L.T("tocando", "playing") : L.T("pausado", "paused")) : L.T("nenhum player de música aberto", "no music player open");
+            duckInfo.Text = !P.Abaixar ? "" : (mix.Ducking ? L.T("▼ jogo abaixado agora porque sua música está tocando", "▼ game lowered now because your music is playing") : L.T("aguardando sua música tocar...", "waiting for your music to play..."));
+            if (mix.Error.Length > 0) musicInfo.Text += L.T("  (erro: ", "  (error: ") + mix.Error + ")";
         }
 
         // ---------- aba ATALHOS
         FrameworkElement BuildAtalhos()
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = "Atalhos", FontSize = 22, FontWeight = FontWeights.Bold });
-            sp.Children.Add(Note("Todos os atalhos são Ctrl + Alt + a letra: segure Ctrl e Alt juntos e aperte a letra. Funcionam com o jogo em foco. Só o F8 é sozinho (dentro do jogo)."));
+            sp.Children.Add(new TextBlock { Text = L.T("Atalhos", "Shortcuts"), FontSize = 22, FontWeight = FontWeights.Bold });
+            sp.Children.Add(Note(L.T("Todos os atalhos são Ctrl + Alt + a letra: segure Ctrl e Alt juntos e aperte a letra. Funcionam com o jogo em foco. Só o F8 é sozinho (dentro do jogo).", "Every shortcut is Ctrl + Alt + the key: hold Ctrl and Alt together and press the key. They work with the game focused. Only F8 is on its own (inside the game).")));
             // "" na tecla = atalho sozinho (sem Ctrl+Alt)
             string[,] k = {
-                { "A", "abre / fecha este painel" }, { "F8", "abre / fecha este painel (só dentro do jogo, sem Ctrl+Alt)" }, { "P", "também abre / fecha o painel" },
-                { "H", "esconde / mostra a letra" }, { "K", "modo karaokê (liga / desliga)" }, { "M", "troca a posição da letra" }, { "V", "troca a vibe" }, { ",", "letra mais cedo (sincronia -0,25 s)" }, { ".", "letra mais tarde (sincronia +0,25 s)" },
-                { "C", "calibrar o arco (depois I J K L movem, U O tamanho, C salva)" }, { "B", "conta um shot (sem o jogo)" }, { "N", "menos bebedeira" }, { "0", "ficar sóbrio" }, { "Q", "desligar o mod" } };
+                { "A", L.T("abre / fecha este painel", "opens / closes this panel") }, { "F8", L.T("abre / fecha este painel (só dentro do jogo, sem Ctrl+Alt)", "opens / closes this panel (in game only, no Ctrl+Alt)") }, { "P", L.T("também abre / fecha o painel", "also opens / closes the panel") },
+                { "H", L.T("esconde / mostra a letra", "hides / shows the lyrics") }, { "K", L.T("modo karaokê (liga / desliga)", "karaoke mode (on / off)") }, { "M", L.T("troca a posição da letra", "changes the lyrics position") }, { "V", L.T("troca a vibe", "changes the vibe") }, { ",", L.T("letra mais cedo (sincronia -0,25 s)", "lyrics earlier (sync -0.25 s)") }, { ".", L.T("letra mais tarde (sincronia +0,25 s)", "lyrics later (sync +0.25 s)") },
+                { "C", L.T("calibrar o arco (depois I J K L movem, U O tamanho, C salva)", "calibrate the arc (then I J K L move, U O size, C saves)") }, { "B", L.T("conta um shot (sem o jogo)", "counts a shot (without the game)") }, { "N", L.T("menos bebedeira", "sober up a bit") }, { "0", L.T("ficar sóbrio", "fully sober") }, { "Q", L.T("desligar o mod", "turn the mod off") } };
             for (int i = 0; i < k.GetLength(0); i++)
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 4) };

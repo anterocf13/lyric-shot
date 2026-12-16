@@ -196,6 +196,36 @@ namespace LB
         }
         }
 
+    // ================================================================== idioma (português / inglês)
+    // L.T("texto em português", "text in English"): devolve o do idioma escolhido no painel.
+    // "auto" = português se o Windows estiver em português, inglês nos outros casos.
+    public static class L
+    {
+        public static bool En;
+        public static string T(string pt, string en) { return En ? en : pt; }
+        public static bool WindowsPt { get { return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt"; } }
+        public static void Set(string idioma)
+        {
+            idioma = (idioma ?? "").ToLowerInvariant();
+            En = idioma == "en" || (idioma != "pt" && !WindowsPt);
+        }
+        // nomes das posições da letra (o valor salvo continua em português)
+        static readonly Dictionary<string, string> modos = new Dictionary<string, string> {
+            { "Vivo", "Live" }, { "Arco", "Arc" }, { "Esquerda", "Left" }, { "Direita", "Right" }, { "Baixo", "Bottom" }, { "Espalhado", "Scattered" },
+            { "Onda", "Wave" }, { "Escada", "Stairs" }, { "Pilha", "Stack" }, { "Adesivos", "Stickers" }, { "Manchete", "Headline" } };
+        public static string Modo(string m) { string e; return En && m != null && modos.TryGetValue(m, out e) ? e : m; }
+        static readonly Dictionary<string, string> vibes = new Dictionary<string, string> {
+            { "Auto", "Automatic" }, { "Calma", "Chill" }, { "Dancante", "Groovy" }, { "Pesada", "Heavy" }, { "Agitada", "Hyped" } };
+        static readonly Dictionary<string, string> vibesPt = new Dictionary<string, string> {
+            { "Auto", "Automática" }, { "Calma", "Calma" }, { "Dancante", "Dançante" }, { "Pesada", "Pesada" }, { "Agitada", "Agitada" } };
+        public static string Vibe(string v) { string s; return v != null && (En ? vibes : vibesPt).TryGetValue(v, out s) ? s : v; }
+        public static string Nivel(double d)
+        {
+            if (d < 0.15) return T("Sóbrio", "Sober"); if (d < 0.35) return T("Alegrinho", "Tipsy"); if (d < 0.55) return T("Tonto", "Buzzed");
+            if (d < 0.8) return T("Bêbado", "Drunk"); return "PUKEY";
+        }
+    }
+
     // ================================================================== embaralhamento
     public static class Drunk
         {
@@ -289,7 +319,8 @@ namespace LB
     public class AudioMeter
         {
         public const int CALMA = 0, DANCANTE = 1, PESADA = 2, AGITADA = 3;
-        public static readonly string[] VibeNames = { "CALMA", "DANÇANTE", "PESADA", "AGITADA" };
+        static readonly string[] vibePt = { "CALMA", "DANÇANTE", "PESADA", "AGITADA" }, vibeEn = { "CHILL", "GROOVY", "HEAVY", "HYPED" };
+        public static string[] VibeNames { get { return L.En ? vibeEn : vibePt; } }
 
         // leitura (thread da interface)
         public double Energy, Bass, Bpm, OnsetRate, BeatStrength, Loud, BassShare, LastAudio = -100;
@@ -1551,7 +1582,7 @@ namespace LB
         int lastState = -1;
         public double Beat;
         static readonly SolidColorBrush Pink = new SolidColorBrush(U.Rgb(255, 45, 111));
-        readonly Border np; readonly TextBlock npTitle, npArtist; readonly TranslateTransform npT;
+        readonly Border np; readonly TextBlock npTitle, npArtist; TextBlock npLabel; readonly TranslateTransform npT;
         readonly ScaleTransform[] npBars; readonly SolidColorBrush npAccent;
         double npStart = -100, npDur = 6, npW;
         string npPending; string npPendingArtist; Color? npPendingColor;
@@ -1568,7 +1599,7 @@ namespace LB
         {
             if (npPending != null)
             {
-                npTitle.Text = npPending; npArtist.Text = npPendingArtist;
+                npTitle.Text = npPending; npArtist.Text = npPendingArtist; npLabel.Text = L.T("TOCANDO AGORA", "NOW PLAYING");
                 npArtist.Visibility = npPendingArtist.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
                 npAccent.Color = npPendingColor.HasValue ? npPendingColor.Value : U.Rgb(255, 45, 111);
                 npPending = null;
@@ -1626,7 +1657,7 @@ namespace LB
             c.Children.Add(toast);
 
             // cartãozinho "tocando agora" no canto superior direito
-            var npLabel = new TextBlock { Text = "TOCANDO AGORA", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Pink, Margin = new Thickness(0, 0, 0, 2) };
+            npLabel = new TextBlock { Text = L.T("TOCANDO AGORA", "NOW PLAYING"), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Pink, Margin = new Thickness(0, 0, 0, 2) };
             npTitle = new TextBlock { FontFamily = U.Fam("Impact"), FontSize = 24, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 380 };
             npArtist = new TextBlock { FontFamily = U.Fam("Segoe UI"), FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)),
                                        TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 380 };
@@ -1651,15 +1682,23 @@ namespace LB
             Canvas.SetTop(np, 22);
             c.Children.Add(np);
 
-            help = BuildHelp();
-            help.Opacity = 0; help.Visibility = Visibility.Collapsed;
+            helpCanvas = c;
             helpScale = new ScaleTransform(1, 1);
-            help.RenderTransform = helpScale; help.RenderTransformOrigin = new Point(0.5, 0.3);
-            c.Children.Add(help);
+            MakeHelp();
         }
 
         // ---------- painel de atalhos
-        readonly Border help; readonly ScaleTransform helpScale;
+        Border help; readonly ScaleTransform helpScale; Canvas helpCanvas; bool helpEn;
+        // monta (ou remonta, se o idioma mudou) o quadro de atalhos
+        void MakeHelp()
+        {
+            if (help != null) helpCanvas.Children.Remove(help);
+            helpEn = L.En;
+            help = BuildHelp();
+            help.Opacity = 0; help.Visibility = Visibility.Collapsed;
+            help.RenderTransform = helpScale; help.RenderTransformOrigin = new Point(0.5, 0.3);
+            helpCanvas.Children.Add(help);
+        }
         TextBlock helpMode, helpVibe, helpHidden;
         double helpStart = -10, helpHideAt = -10;
         bool helpOpen;
@@ -1703,43 +1742,43 @@ namespace LB
             root.Children.Add(new Border { Background = Pink, Padding = new Thickness(24, 4, 24, 6), HorizontalAlignment = HorizontalAlignment.Center,
                                            RenderTransform = new RotateTransform(-2), RenderTransformOrigin = new Point(0.5, 0.5), Margin = new Thickness(0, -30, 0, 10),
                                            Effect = new DropShadowEffect { ShadowDepth = 3, BlurRadius = 8, Opacity = 0.5 },
-                                           Child = new TextBlock { Text = "ATALHOS DO LYRIC SHOT", FontFamily = U.Fam("Impact"), FontSize = 30, Foreground = Brushes.White } });
+                                           Child = new TextBlock { Text = L.T("ATALHOS DO LYRIC SHOT", "LYRIC SHOT SHORTCUTS"), FontFamily = U.Fam("Impact"), FontSize = 30, Foreground = Brushes.White } });
 
             var hold = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 16) };
-            hold.Children.Add(new TextBlock { Text = "segure", FontFamily = U.Fam("Segoe UI"), FontSize = 15, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+            hold.Children.Add(new TextBlock { Text = L.T("segure", "hold"), FontFamily = U.Fam("Segoe UI"), FontSize = 15, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
             hold.Children.Add(Key("Ctrl", 16));
             hold.Children.Add(new TextBlock { Text = "+", FontFamily = U.Fam("Impact"), FontSize = 18, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
             hold.Children.Add(Key("Alt", 16));
-            hold.Children.Add(new TextBlock { Text = "e aperte a tecla:", FontFamily = U.Fam("Segoe UI"), FontSize = 15, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center });
+            hold.Children.Add(new TextBlock { Text = L.T("e aperte a tecla:", "and press:"), FontFamily = U.Fam("Segoe UI"), FontSize = 15, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center });
             root.Children.Add(hold);
 
             var cols = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-            cols.Children.Add(Group("LETRA",
-                Item("H", "esconder / mostrar", out helpHidden),
-                Item("M", "posição", out helpMode),
+            cols.Children.Add(Group(L.T("LETRA", "LYRICS"),
+                Item("H", L.T("esconder / mostrar", "hide / show"), out helpHidden),
+                Item("M", L.T("posição", "position"), out helpMode),
                 Item("V", "vibe", out helpVibe),
-                Item("K", "karaokê", out none),
-                Item(", .", "sincronia -/+", out none)));
-            cols.Children.Add(Group("BEBIDA (sem o jogo)",
-                Item("B", "tomar um shot", out none),
-                Item("N", "menos bebedeira", out none),
-                Item("0", "ficar sóbrio", out none)));
-            cols.Children.Add(Group("AJUSTES",
-                Item("P", "painel: fontes e volume", out none),
-                Item("C", "calibrar o arco", out none),
-                Item("A", "painel (fontes, efeitos, volume)", out none),
-                Item("Q", "desligar o mod", out none)));
+                Item("K", L.T("karaokê", "karaoke"), out none),
+                Item(", .", L.T("sincronia -/+", "sync -/+"), out none)));
+            cols.Children.Add(Group(L.T("BEBIDA (sem o jogo)", "DRINKS (without the game)"),
+                Item("B", L.T("tomar um shot", "take a shot"), out none),
+                Item("N", L.T("menos bebedeira", "sober up a bit"), out none),
+                Item("0", L.T("ficar sóbrio", "fully sober"), out none)));
+            cols.Children.Add(Group(L.T("AJUSTES", "SETTINGS"),
+                Item("P", L.T("painel: fontes e volume", "panel: fonts and volume"), out none),
+                Item("C", L.T("calibrar o arco", "calibrate the arc"), out none),
+                Item("A", L.T("painel (fontes, efeitos, volume)", "panel (fonts, effects, volume)"), out none),
+                Item("Q", L.T("desligar o mod", "turn the mod off"), out none)));
             root.Children.Add(cols);
 
             var foot = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
             Action<string> txt = s => foot.Children.Add(new TextBlock { Text = s, FontFamily = U.Fam("Segoe UI"), FontSize = 13, Foreground = Dim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
-            txt("calibrando:");
+            txt(L.T("calibrando:", "calibrating:"));
             foreach (var k in new[] { "I", "J", "K", "L" }) { var kb = Key(k, 13); kb.Margin = new Thickness(0, 0, 4, 0); foot.Children.Add(kb); }
-            txt(" move o centro   ·  ");
+            txt(L.T(" move o centro   ·  ", " move the center   ·  "));
             foreach (var k in new[] { "U", "O" }) { var kb = Key(k, 13); kb.Margin = new Thickness(0, 0, 4, 0); foot.Children.Add(kb); }
-            txt(" tamanho   ·  ");
+            txt(L.T(" tamanho   ·  ", " size   ·  "));
             foot.Children.Add(Key("C", 13));
-            txt("salva     ·     fecha sozinho em alguns segundos");
+            txt(L.T("salva     ·     fecha sozinho em alguns segundos", "saves     ·     closes by itself in a few seconds"));
             root.Children.Add(foot);
 
             return new Border { Child = root, Background = PanelBg, BorderBrush = Pink, BorderThickness = new Thickness(0, 4, 0, 4),
@@ -1749,9 +1788,10 @@ namespace LB
 
         public void ToggleHelp(double t, string modo, string vibe, bool hidden)
         {
+            if (helpEn != L.En && !helpOpen) MakeHelp();
             helpMode.Text = "(" + modo + ")";
             helpVibe.Text = "(" + vibe + ")";
-            helpHidden.Text = hidden ? "(oculta)" : "";
+            helpHidden.Text = hidden ? L.T("(oculta)", "(hidden)") : "";
             if (helpOpen) { helpOpen = false; helpStart = t; return; }
             helpOpen = true; helpStart = t; helpHideAt = t + 9;
             help.Visibility = Visibility.Visible;

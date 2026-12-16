@@ -1,5 +1,6 @@
 ﻿# Mostra o cartão "Resumo da noitada" numa janelinha na frente de tudo (abre sozinho quando o jogo fecha).
-param([Parameter(Mandatory = $true)][string]$Imagem, [int]$Fechar = 60)
+param([Parameter(Mandatory = $true)][string]$Imagem, [int]$Fechar = 60, [string]$Idioma = 'pt')
+$en = $Idioma -eq 'en'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 Add-Type -Namespace LBR -Name W -MemberDefinition @'
 [DllImport("shell32.dll")] public static extern int SetCurrentProcessExplicitAppUserModelID([MarshalAs(UnmanagedType.LPWStr)] string id);
@@ -22,7 +23,7 @@ $bmp.BeginInit(); $bmp.CacheOption = 'OnLoad'; $bmp.UriSource = [uri]$Imagem; $b
 
 $h = [math]::Min(820, [Windows.SystemParameters]::WorkArea.Height - 60)
 $win = New-Object Windows.Window -Property @{
-    Title = 'Lyric Shot · Resumo da noitada'; WindowStyle = 'None'; ResizeMode = 'NoResize'; AllowsTransparency = $true
+    Title = $(if ($en) { 'Lyric Shot · Night recap' } else { 'Lyric Shot · Resumo da noitada' }); WindowStyle = 'None'; ResizeMode = 'NoResize'; AllowsTransparency = $true
     Background = [Windows.Media.Brushes]::Transparent; Topmost = $true; ShowInTaskbar = $true; SizeToContent = 'WidthAndHeight'
     WindowStartupLocation = 'CenterScreen'
 }
@@ -37,16 +38,16 @@ $top = New-Object Windows.Controls.DockPanel -Property @{ Margin = '2,0,2,10'; L
 $x = New-Object Windows.Controls.Button -Property @{ Content = '✕'; Width = 34; Height = 30; Foreground = [Windows.Media.Brushes]::White
     Background = [Windows.Media.Brushes]::Transparent; BorderThickness = 0; FontSize = 16; Cursor = 'Hand' }
 [Windows.Controls.DockPanel]::SetDock($x, 'Right'); $null = $top.Children.Add($x)
-$null = $top.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = 'Sua noitada ficou assim! Salvo em Imagens \ Lyric Shot'
+$null = $top.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $(if ($en) { 'Here''s how your night went! Saved in Pictures \ Lyric Shot' } else { 'Sua noitada ficou assim! Salvo em Imagens \ Lyric Shot' })
     Foreground = [Windows.Media.Brushes]::White; FontSize = 15; FontWeight = 'SemiBold'; VerticalAlignment = 'Center' }))
 $null = $sp.Children.Add($top)
 $null = $sp.Children.Add((New-Object Windows.Controls.Image -Property @{ Source = $bmp; Height = $h - 110; Stretch = 'Uniform' }))
 $btns = New-Object Windows.Controls.StackPanel -Property @{ Orientation = 'Horizontal'; HorizontalAlignment = 'Right'; Margin = '0,12,0,0' }
 function New-Btn($txt, $bg) { New-Object Windows.Controls.Button -Property @{ Content = $txt; Padding = '16,7,16,7'; Margin = '8,0,0,0'; FontSize = 14
     FontWeight = 'SemiBold'; Foreground = [Windows.Media.Brushes]::White; Background = $bg; BorderThickness = 0; Cursor = 'Hand' } }
-$pasta = New-Btn 'Abrir pasta' ([Windows.Media.SolidColorBrush][Windows.Media.Color]::FromRgb(60, 44, 62))
-$abrir = New-Btn 'Abrir imagem' ([Windows.Media.SolidColorBrush][Windows.Media.Color]::FromRgb(60, 44, 62))
-$ok = New-Btn 'Fechar' $pink
+$pasta = New-Btn $(if ($en) { 'Open folder' } else { 'Abrir pasta' }) ([Windows.Media.SolidColorBrush][Windows.Media.Color]::FromRgb(60, 44, 62))
+$abrir = New-Btn $(if ($en) { 'Open image' } else { 'Abrir imagem' }) ([Windows.Media.SolidColorBrush][Windows.Media.Color]::FromRgb(60, 44, 62))
+$ok = New-Btn $(if ($en) { 'Close' } else { 'Fechar' }) $pink
 $null = $btns.Children.Add($pasta); $null = $btns.Children.Add($abrir); $null = $btns.Children.Add($ok)
 $null = $sp.Children.Add($btns)
 $card.Child = $sp; $win.Content = $card

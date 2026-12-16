@@ -1,345 +1,339 @@
 <div align="center">
 
+[🇧🇷 Português](README.pt-BR.md) · **🇺🇸 English**
+
 # 🍸 LYRIC SHOT ♪
 
-### A letra da **sua** música, dançando bêbada dentro do PUKEY GODDESS SHOT TRICK.
+### The lyrics of **your** music, dancing drunk inside PUKEY GODDESS SHOT TRICK.
 
-Você bota o Spotify pra tocar, abre o jogo, e a letra aparece no cenário, tremendo, embaralhando e cambaleando junto com a personagem.
-Quanto mais shot, pior a letra fica. Do jeito que tem que ser.
+Put Spotify on, open the game, and the lyrics show up in the scenery, shaking, scrambling and stumbling along with the character.
+The more shots, the worse the lyrics get. Exactly as it should be.
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
-![Spotify](https://img.shields.io/badge/Spotify-funciona-1DB954?logo=spotify&logoColor=white)
-![YouTube Music](https://img.shields.io/badge/YouTube%20Music-funciona-FF0000?logo=youtubemusic&logoColor=white)
-![YouTube](https://img.shields.io/badge/YouTube-funciona-FF0000?logo=youtube&logoColor=white)
+![Spotify](https://img.shields.io/badge/Spotify-works-1DB954?logo=spotify&logoColor=white)
+![YouTube Music](https://img.shields.io/badge/YouTube%20Music-works-FF0000?logo=youtubemusic&logoColor=white)
+![YouTube](https://img.shields.io/badge/YouTube-works-FF0000?logo=youtube&logoColor=white)
 ![UE4SS](https://img.shields.io/badge/UE4SS-v4.0.0-8A2BE2)
-![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-ff2d6f)
+![MIT License](https://img.shields.io/badge/license-MIT-ff2d6f)
 
-**[⬇️ Baixar](../../releases/latest)** · **[Instalar em 1 minuto](#-instalação-1-minuto)** · **[Funciona com quais apps?](#-compatibilidade)** · **[Como funciona](#-como-funciona)** · **[Quando dá ruim](#-quando-dá-ruim-e-vai-dar-às-vezes)**
+**[⬇️ Download](../../releases/latest)** · **[Install in 1 minute](#-install-1-minute)** · **[Which apps work?](#-compatibility)** · **[How it works](#-how-it-works)** · **[When it goes wrong](#-when-it-goes-wrong-and-sometimes-it-will)**
 
 </div>
 
-> Mod feito por fã, sem ligação nenhuma com os criadores do jogo. Não mexe em nenhum arquivo do jogo e não vem com nenhum arquivo dele.
+> Fan-made mod, not affiliated with the game's developers. It does not change any game file and does not ship any game file.
 
 ---
 
-## 🥴 O que ele faz
+## 🥴 What it does
 
 | | |
 |---|---|
-| 🎤 **Letra sincronizada** | Pega a música que está tocando no seu PC e mostra a letra no tempo certo, linha por linha. |
-| 🍺 **Fica bêbada junto** | A personagem bebe, a letra sente. Treme, troca letra de lugar, escreve errado, perde o equilíbrio. No nível **PUKEY** vem até apagão. |
-| 🌍 **Letra no mundo 3D** | Cada frase nasce no ar, presa no cenário. Virou a câmera, ela ficou pra trás. Chegou perto, ela cresce. (Igual aqueles mods de letra do Minecraft.) |
-| 🎶 **Dança no ritmo** | O mod escuta a música e decide sozinho a vibe: calma, dançante, pesada ou agitada. |
-| 🎙️ **Modo karaokê** | A linha cantada fica grande embaixo e vai se pintando no ritmo, com a próxima já aparecendo e contagem antes da voz voltar. Pra cantar junto (mal, de preferência). |
-| 🎨 **Cores da capa do álbum** | A letra pega as cores da capa da música que está tocando. |
-| 🔊 **Mixer de volume** | Música do jogo, voz da personagem, efeitos e a sua playlist, cada um no seu controle. Dá até pra abaixar o jogo sozinho enquanto a sua música toca. |
-| 🧾 **Resumo da noitada** | Fechou o jogo? Sai um cartão com seus números da noite (shots, pico de bebedeira, vômitos, a trilha do porre), pronto pra postar. Dá pra desligar. |
+| 🎤 **Synced lyrics** | Picks up the song playing on your PC and shows the lyrics on time, line by line. |
+| 🍺 **Gets drunk with her** | The character drinks, the lyrics feel it. They shake, swap letters, misspell and lose their balance. At **PUKEY** level there are even blackouts. |
+| 🌍 **Lyrics in the 3D world** | Each line appears in the air, stuck to the scenery. Turn the camera and it stays behind. Walk up to it and it grows. (Like those Minecraft lyrics mods.) |
+| 🎶 **Dances to the beat** | The mod listens to the song and picks the vibe by itself: chill, groovy, heavy or hyped. |
+| 🎙️ **Karaoke mode** | The current line gets big at the bottom and fills in with the rhythm, with the next one already showing and a countdown before the vocals come back. For singing along (badly, ideally). |
+| 🎨 **Album cover colors** | The lyrics take the colors of the current song's album cover. |
+| 🔊 **Volume mixer** | Game music, character voice, effects and your playlist, each with its own control. It can even lower the game automatically while your music plays. |
+| 🌐 **English and Portuguese** | The panel, on-screen messages and recap card come in English or Portuguese. Switch at the top of the panel (**Auto** follows your Windows language). |
+| 🧾 **Night recap** | Closed the game? You get a card with your numbers for the night (shots, peak drunkenness, pukes, the hangover playlist), ready to post. Can be turned off. |
 
 ---
 
-## 📦 Instalação (1 minuto)
+## 📦 Install (1 minute)
 
-1. Baixe o **[zip da versão mais nova](../../releases/latest)** (ou botão verde **Code → Download ZIP**).
-2. **Extraia o zip inteiro** numa pasta qualquer (não rode de dentro do zip).
-3. Dois cliques em **`Instalar.bat`**.
-4. Abra o jogo pela Steam, solte uma música e pronto. 🍻
+1. Download the **[latest release zip](../../releases/latest)** (or the green **Code → Download ZIP** button).
+2. **Extract the whole zip** to any folder (don't run it from inside the zip).
+3. Double-click **`Instalar.bat`**.
+4. Open the game through Steam, play a song and you're done. 🍻
 
-O que o instalador faz sozinho:
+What the installer does by itself:
 
-- acha o jogo na Steam (se não achar, abre uma janela pra você escolher a pasta);
-- instala o **[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) v4.0.0**, o carregador de mods, **só se o jogo ainda não tiver**. Ele baixa do GitHub oficial do UE4SS e confere a impressão digital **SHA-256** antes de usar, então não tem como vir arquivo adulterado;
-- copia o mod e liga ele.
+- finds the game on Steam (if it can't, it opens a window so you can pick the folder);
+- installs **[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) v4.0.0**, the mod loader, **only if the game doesn't have it yet**. It downloads it from the official UE4SS GitHub and checks the **SHA-256** fingerprint before using it, so a tampered file can't sneak in;
+- copies the mod and enables it.
 
-**Atualizar:** roda o `Instalar.bat` da versão nova por cima. Suas letras `.lrc` e seus ajustes ficam.
-**Desinstalar:** dois cliques no `Desinstalar.bat` (detalhes [lá embaixo](#-desinstalar)).
+**Update:** run the new version's `Instalar.bat` over the old one. Your `.lrc` lyrics and your settings stay.
+**Uninstall:** double-click `Desinstalar.bat` (details [below](#-uninstall)).
 
-**Precisa de:** Windows 10 ou 11 (o PowerShell e o .NET que o mod usa já vêm no Windows) e internet pra buscar as letras.
+**Needs:** Windows 10 or 11 (the PowerShell and .NET the mod uses already come with Windows) and internet to fetch the lyrics.
 
-> ⚠️ Jogue em **janela sem bordas** (ou janela). Em **tela cheia exclusiva** nenhum programa consegue desenhar por cima do jogo, então a letra some.
+> ⚠️ Play in **borderless window** (or windowed) mode. In **exclusive fullscreen** no program can draw over the game, so the lyrics disappear.
+
+> 🌐 The panel and on-screen text are in English or Portuguese. The installer window is in Portuguese for now: just follow the green **[ok]** lines.
 
 ---
 
-## ✅ Compatibilidade
+## ✅ Compatibility
 
-O Lyric Shot **não se conecta à conta de nenhum app**. Ele lê o mesmo **controle de mídia do Windows** que aparece quando você aperta a tecla de volume do teclado (aquele quadradinho com nome da música, capa e play/pause).
+Lyric Shot **doesn't connect to any app account**. It reads the same **Windows media controls** that pop up when you press the volume key on your keyboard (the little box with the song name, cover and play/pause).
 
-**A regra é simples: se a música aparece nesse quadradinho do Windows, o Lyric Shot enxerga.**
+**The rule is simple: if the song shows up in that Windows box, Lyric Shot can see it.**
 
-| App | Funciona? | Observação |
+| App | Works? | Notes |
 |---|:---:|---|
-| **Spotify** (app do Windows) | ✅ | O melhor caso: nome e artista vêm certinhos, a letra quase sempre acha. Conta grátis também funciona. |
-| **YouTube Music** (navegador ou app instalado pelo navegador) | ✅ | Funciona muito bem. |
-| **YouTube** (vídeo no navegador) | ✅ | Funciona, mas título de vídeo vem bagunçado (`Artista - Música (Clipe Oficial) [4K]`). O mod limpa isso sozinho, mas título muito criativo pode errar. |
-| **Deezer, Apple Music, Amazon Music, Tidal, SoundCloud** | 🟡 | Devem funcionar (app ou navegador), porque mandam a música pro controle do Windows. Não foram testados a fundo. |
-| **Chrome, Edge, Brave, Firefox, Opera** | ✅ | Qualquer site de música que apareça no controle de mídia do Windows. |
-| **Players que não avisam o Windows** (VLC, foobar2000, Winamp sem plugin...) | ❌ | Se a música não aparece no quadradinho do Windows, o mod não tem como saber o que está tocando. Alguns têm plugin pra isso. |
+| **Spotify** (Windows app) | ✅ | The best case: title and artist come in clean, lyrics are almost always found. Free accounts work too. |
+| **YouTube Music** (browser or app installed from the browser) | ✅ | Works really well. |
+| **YouTube** (video in the browser) | ✅ | Works, but video titles are messy (`Artist - Song (Official Video) [4K]`). The mod cleans that up by itself, but very creative titles can miss. |
+| **Deezer, Apple Music, Amazon Music, Tidal, SoundCloud** | 🟡 | Should work (app or browser), since they send the song to the Windows media controls. Not tested in depth. |
+| **Chrome, Edge, Brave, Firefox, Opera** | ✅ | Any music site that shows up in the Windows media controls. |
+| **Players that don't report to Windows** (VLC, foobar2000, Winamp without a plugin...) | ❌ | If the song doesn't show up in the Windows box, the mod has no way of knowing what's playing. Some have a plugin for that. |
 
-**Tocando dois ao mesmo tempo?** O mod pega o que está **tocando** (não o pausado). Se tiver dois tocando, ele fica com o primeiro que o Windows listar, então deixe só um.
+**Two playing at once?** The mod takes the one that is **playing** (not paused). If two are playing, it sticks with the first one Windows lists, so keep just one.
 
 ---
 
-## 💥 Quando dá ruim (e vai dar às vezes)
+## 💥 When it goes wrong (and sometimes it will)
 
-A letra depende de alguém ter cadastrado ela no LRCLIB **e** do nome da música estar limpo. Então já vai preparado:
+The lyrics depend on someone having added them to LRCLIB **and** on the song title being clean. So go in prepared:
 
-| O que acontece | Por quê | O que fazer |
+| What happens | Why | What to do |
 |---|---|---|
-| **"sem letra pra essa música"** | Música instrumental, muito nova, artista pequeno, remix, ou simplesmente ninguém cadastrou ainda. | Coloque seu `.lrc` na pasta `letras` ou cadastre a letra no [LRCLIB](https://lrclib.net) e ajude todo mundo. 💜 |
-| **Letra de outra música** | Título de vídeo muito doido, cover, mashup, "versão funk", música com nome igual de outro artista. | Toque a versão oficial, ou use um `.lrc` seu. |
-| **Letra adiantada ou atrasada** | A letra cadastrada é de outra versão (ao vivo, clipe com introdução, remaster). | **Ctrl+Alt+,** (mais cedo) e **Ctrl+Alt+.** (mais tarde). Fica salvo pra essa música. |
-| **"tempo estimado" e a letra vai desencontrando** | Só existe o texto da letra, sem os tempos. O mod chuta. | Ajuste com Ctrl+Alt+, e . ou arrume um `.lrc` sincronizado. |
-| **Propaganda do Spotify grátis vira "música"** | Pro Windows, propaganda também é algo tocando. | Ignora, passa sozinho quando a música volta. 😅 |
-| **Podcast, vídeo de gameplay, áudio aleatório** | Não é música, não tem letra. | Normal, nada aparece. |
-| **Nada aparece** | Player que não avisa o Windows, ou jogo em tela cheia exclusiva. | Veja a [compatibilidade](#-compatibilidade) e use janela sem bordas. |
+| **"no lyrics for this song"** | Instrumental, very new song, small artist, remix, or simply nobody has added it yet. | Drop your own `.lrc` in the `letras` folder, or add the lyrics on [LRCLIB](https://lrclib.net) and help everyone. 💜 |
+| **Lyrics from another song** | Wild video title, cover, mashup, fan remix, or a song with the same name by another artist. | Play the official version, or use your own `.lrc`. |
+| **Lyrics early or late** | The lyrics on file are from another version (live, music video with an intro, remaster). | **Ctrl+Alt+,** and **Ctrl+Alt+.** shift them. It's saved for that song. |
+| **"estimated timing" and the lyrics drift** | Only the plain text exists, without timings. The mod guesses. | Adjust with Ctrl+Alt+, and . or get a synced `.lrc`. |
+| **Spotify Free ads become a "song"** | To Windows, an ad is also something playing. | Ignore it, it goes away when the music comes back. 😅 |
+| **Podcast, gameplay video, random audio** | Not music, no lyrics. | Normal, nothing shows up. |
+| **Nothing shows up** | Player that doesn't report to Windows, or the game is in exclusive fullscreen. | Check [compatibility](#-compatibility) and use borderless window. |
 
-**Colocando sua própria letra:** jogue um arquivo `.lrc` com o nome da música em
-`...\Binaries\Win64\ue4ss\Mods\LyricShot\overlay\letras` (tem um `LEIA-ME.txt` lá explicando). O formato é o padrão:
+**Adding your own lyrics:** drop a `.lrc` file named after the song in
+`...\Binaries\Win64\ue4ss\Mods\LyricShot\overlay\letras` (there's a `LEIA-ME.txt` there explaining it). It's the standard format:
 
 ```
-[00:12.40]primeira linha da música
-[00:15.90]segunda linha
+[00:12.40]first line of the song
+[00:15.90]second line
 ```
 
 ---
 
-## ⌨️ Atalhos
+## ⌨️ Shortcuts
 
-Segure **Ctrl + Alt** e aperte:
+Hold **Ctrl + Alt** and press:
 
-| Tecla | O que faz |
+| Key | What it does |
 |---|---|
-| **A** (ou **F8** sozinho, dentro do jogo) | abre o painel: fontes, efeitos, volume, resumo |
-| **K** | modo karaokê 🎙️ |
-| **H** | esconde / mostra a letra |
-| **M** | troca a posição da letra |
-| **V** | troca a vibe |
-| **,** e **.** | letra mais cedo / mais tarde (salvo por música) |
-| **Q** | desliga o mod (**Ctrl+R** no jogo liga de novo) |
+| **A** (or **F8** alone, inside the game) | opens the panel: fonts, effects, volume, recap, language |
+| **K** | karaoke mode 🎙️ |
+| **H** | hides / shows the lyrics |
+| **M** | changes the lyrics position |
+| **V** | changes the vibe |
+| **,** and **.** | lyrics earlier / later (saved per song) |
+| **Q** | turns the mod off (**Ctrl+R** in the game turns it back on) |
 
 ---
 
-## 🛠️ Problemas comuns
+## 🛠️ Common problems
 
-- **A letra não aparece por cima do jogo:** janela sem bordas, sempre. Tela cheia exclusiva não deixa nada desenhar por cima.
-- **O antivírus reclamou do `dwmapi.dll` ou do `.bat`:** o `dwmapi.dll` é como o UE4SS entra no jogo, e antivírus costuma desconfiar disso. O código do mod está todo aqui, aberto, pra quem quiser ler linha por linha.
-- **"jogo desconectado":** a letra funciona mesmo sem o jogo, mas a bebedeira e o 3D precisam do mod dentro do jogo. Se aparecer com o jogo aberto, aperte **Ctrl+R** no jogo pra recarregar os mods.
-- **Clique do mouse não passa pro jogo:** não deveria acontecer (a janela da letra é transparente ao clique). Se acontecer, abra uma issue com a versão do seu Windows.
+- **The lyrics don't show over the game:** borderless window, always. Exclusive fullscreen doesn't let anything draw on top.
+- **The antivirus complained about `dwmapi.dll` or the `.bat`:** `dwmapi.dll` is how UE4SS gets into the game, and antivirus software tends to distrust that. All of the mod's code is right here, open, for anyone who wants to read it line by line.
+- **"game disconnected":** the lyrics work even without the game, but drunkenness and 3D need the mod inside the game. If it shows up with the game open, press **Ctrl+R** in the game to reload the mods.
+- **Mouse clicks don't reach the game:** this shouldn't happen (the lyrics window lets clicks through). If it does, open an issue with your Windows version.
 
-Achou bug? **[Abre uma issue](../../issues)** com o nome da música e o app que estava tocando. 🐛
-
----
-
-## 🧹 Desinstalar
-
-Dois cliques em **`Desinstalar.bat`**. Ele tira o mod e pergunta se você quer tirar também o UE4SS (outros mods podem usar) e os seus ajustes. Se você tinha letras `.lrc` suas, elas são guardadas em `Documentos\Lyric Shot - letras` antes.
+Found a bug? **[Open an issue](../../issues)** with the song name and the app that was playing. 🐛
 
 ---
 
-## 🔒 Privacidade
+## 🧹 Uninstall
 
-- **Não tem login, conta, nem telemetria.** O mod não coleta nada sobre você.
-- Ele só fala com: o **LRCLIB** (manda o nome da música e do artista pra achar a letra), a **busca do iTunes** (mesma coisa, pra achar a capa) e, no instalador, o **GitHub do UE4SS**.
-- O som do PC é analisado na hora, na memória, só pra achar o ritmo. Nada é gravado nem enviado.
-- Seus ajustes ficam em `%LOCALAPPDATA%\LyricShot`. O resumo da noitada fica em `Imagens\Lyric Shot` (e dá pra desligar).
+Double-click **`Desinstalar.bat`**. It removes the mod and asks if you also want to remove UE4SS (other mods may use it) and your settings. If you had your own `.lrc` lyrics, they're saved to `Documents\Lyric Shot - letras` first.
 
 ---
 
-## 🧠 Como funciona
+## 🔒 Privacy
 
-Duas versões, escolha a sua:
-
-- **[☕ Versão simplificada](#-versão-simplificada)**: o essencial em 30 segundos, sem termo técnico.
-- **[🤓 Versão técnica](#-versão-técnica)**: como a letra chega até o jogo em detalhe, com API, regras de busca e arquivo por arquivo.
-
----
-
-### ☕ Versão simplificada
-
-O Lyric Shot é basicamente quatro fofocas acontecendo ao mesmo tempo:
-
-1. 🪟 **O Windows fofoca a música.** Todo player que aparece no controle de volume do Windows conta pra ele o nome da música, o artista e em que segundo está. O mod só escuta essa fofoca. Não entra no seu Spotify, não pede login.
-2. 🌐 **O mod pergunta na internet.** Ele vai num site aberto de letras (o [LRCLIB](https://lrclib.net)) e pergunta: *"tem a letra dessa aí, com o tempo de cada frase?"*
-3. 🕵️ **Ele confere se não é golpe.** Se o site devolver letra de outra música, o mod percebe (nome, artista e duração não batem) e descarta.
-4. 🍺 **O jogo dedura a bebedeira.** Um mod pequenininho dentro do jogo conta quanto a personagem bebeu e pra onde a câmera está olhando.
-
-Aí uma **janela invisível** por cima do jogo desenha a letra, deixando ela mais torta quanto mais bêbada a personagem estiver. O mouse atravessa a janela, então você joga normal.
-
-Resumindo: nada de login, nada de mexer nos arquivos do jogo. O mod só junta o que o Windows, o site de letras e o jogo já contam, e desenha por cima.
+- **No login, no account, no telemetry.** The mod doesn't collect anything about you.
+- It only talks to: **LRCLIB** (sends the song and artist name to find the lyrics), **iTunes Search** (same thing, to find the cover) and, in the installer, **UE4SS's GitHub**.
+- The PC's sound is analyzed on the fly, in memory, only to find the rhythm. Nothing is recorded or sent.
+- Your settings live in `%LOCALAPPDATA%\LyricShot`. The night recap goes to `Pictures\Lyric Shot` (and can be turned off).
 
 ---
 
-### 🤓 Versão técnica
+## 🧠 How it works
 
-#### Visão geral
+Two versions, pick yours:
+
+- **[☕ Simple version](#-simple-version)**: the essentials in 30 seconds, no jargon.
+- **[🤓 Technical version](#-technical-version)**: how the lyrics get to the game in detail, with APIs, matching rules and every file.
+
+---
+
+### ☕ Simple version
+
+Lyric Shot is basically four pieces of gossip happening at the same time:
+
+1. 🪟 **Windows spills the song.** Every player that shows up in the Windows volume box tells it the song name, the artist and the current second. The mod just listens to that gossip. It doesn't log into your Spotify or ask for a password.
+2. 🌐 **The mod asks the internet.** It goes to an open lyrics site ([LRCLIB](https://lrclib.net)) and asks: *"got the lyrics for this one, with the timing of each line?"*
+3. 🕵️ **It checks it's not a scam.** If the site sends back lyrics from another song, the mod notices (title, artist and length don't match) and throws them out.
+4. 🍺 **The game snitches on the drinking.** A tiny mod inside the game tells how much the character drank and where the camera is looking.
+
+Then an **invisible window** over the game draws the lyrics, making them more crooked the drunker the character gets. The mouse goes right through the window, so you play normally.
+
+In short: no login, no touching the game files. The mod just combines what Windows, the lyrics site and the game already tell it, and draws on top.
+
+---
+
+### 🤓 Technical version
+
+#### Overview
 
 ```mermaid
 flowchart LR
     subgraph PC["🪟 Windows"]
-        SMTC["Controle de mídia<br/>(SMTC)"]
-        AUD["Saída de som<br/>(WASAPI loopback)"]
+        SMTC["Media controls<br/>(SMTC)"]
+        AUD["Sound output<br/>(WASAPI loopback)"]
     end
     subgraph NET["🌐 Internet"]
-        LRC["LRCLIB<br/>letras"]
-        IT["iTunes Search<br/>capa do álbum"]
+        LRC["LRCLIB<br/>lyrics"]
+        IT["iTunes Search<br/>album cover"]
     end
     subgraph OV["Overlay: PowerShell + C# (WPF)"]
-        M["Música e posição"] --> L["Busca e validação<br/>da letra"] --> D["Desenho da letra<br/>(janela transparente)"]
-        R["Ritmo e vibe"] --> D
+        M["Song and position"] --> L["Lyrics search<br/>and validation"] --> D["Lyrics rendering<br/>(transparent window)"]
+        R["Rhythm and vibe"] --> D
     end
-    subgraph GAME["🎮 Jogo (UE5) + UE4SS"]
+    subgraph GAME["🎮 Game (UE5) + UE4SS"]
         LUA["main.lua"]
     end
     SMTC --> M
     AUD --> R
     L <--> LRC
     D <--> IT
-    LUA -- "%TEMP%\LyricShot_*.txt<br/>bebedeira, câmera" --> D
-    D -- "batida, volume" --> LUA
+    LUA -- "%TEMP%\LyricShot_*.txt<br/>drunkenness, camera" --> D
+    D -- "beat, volume" --> LUA
 ```
 
-O overlay é um processo separado do jogo. Ele só conversa com o jogo por arquivos de texto pequenos na pasta temporária. Nada é injetado no jogo além do próprio UE4SS.
+The overlay is a separate process from the game. It only talks to the game through small text files in the temp folder. Nothing is injected into the game besides UE4SS itself.
 
-#### 1. Descobrir a música
+#### 1. Finding the song
 
-- API do WinRT `GlobalSystemMediaTransportControlsSessionManager` (o mesmo controle de mídia da tecla de volume).
-- Das sessões abertas, pega a primeira com `PlaybackStatus = Playing`. Se nenhuma estiver tocando, usa a sessão atual.
-- Lê título, artista, duração (`EndTime`) e posição (`Position`).
-- **Posição extrapolada:** o player só atualiza a posição de vez em quando. O mod soma o tempo passado desde `LastUpdatedTime`.
-- **Relógio local:** entre leituras, o mod anda com o próprio relógio. Se ele escorregar mais de 0,35 s do player, pula direto. Se escorregar menos, corrige pela metade, pra letra não dar tranco.
+- WinRT API `GlobalSystemMediaTransportControlsSessionManager` (the same media controls as the volume key).
+- Out of the open sessions, it takes the first one with `PlaybackStatus = Playing`. If none is playing, it uses the current session.
+- Reads title, artist, duration (`EndTime`) and position (`Position`).
+- **Extrapolated position:** players only update the position now and then. The mod adds the time elapsed since `LastUpdatedTime`.
+- **Local clock:** between reads, the mod runs its own clock. If it drifts more than 0.35 s from the player, it jumps straight there. If it drifts less, it corrects halfway, so the lyrics don't jerk.
 
-#### 2. Faxina no título
+#### 2. Cleaning up the title
 
-Título de vídeo do YouTube vem sujo. Antes de buscar, o mod:
+YouTube video titles are messy. Before searching, the mod:
 
-- tira emoji, hashtag, `| Canal` e o que vier depois;
-- tira parênteses e colchetes com palavras-lixo (`Clipe Oficial`, `Lyric Video`, `4K`, `Ao Vivo`, `Remaster`, `Sped Up`, `Nightcore`...). Repete até não sobrar nenhum;
-- tira `ft. Fulano`, `feat.`, `part.` do fim, e `- Topic` / `VEVO` do canal;
-- separa `Artista - Música`, `Artista: Música` e `Artista "Música"`.
+- strips emoji, hashtags, `| Channel` and anything after it;
+- strips parentheses and brackets with junk words (`Official Video`, `Lyric Video`, `4K`, `Live`, `Remaster`, `Sped Up`, `Nightcore`...), repeating until none are left;
+- strips `ft. Someone`, `feat.`, `part.` from the end, and `- Topic` / `VEVO` from the channel;
+- splits `Artist - Song`, `Artist: Song` and `Artist "Song"`.
 
-O `" - "` é ambíguo, então o mod decide pelo contexto:
+The `" - "` is ambiguous, so the mod decides by context:
 
-| Caso | Exemplo | Interpretação |
+| Case | Example | Reading |
 |---|---|---|
-| Sufixo de versão | `Música - Ao Vivo`, `Música - Remastered 2011` | a música é o lado esquerdo |
-| Canal do próprio artista / VEVO / Topic | `ARTISTA - Música (Clipe Oficial)` | esquerda = artista, direita = música |
-| Spotify / YouTube Music | artista já vem certo | o `-` é parte do nome da música |
+| Version suffix | `Song - Live`, `Song - Remastered 2011` | the song is the left side |
+| Artist's own channel / VEVO / Topic | `ARTIST - Song (Official Video)` | left = artist, right = song |
+| Spotify / YouTube Music | artist already comes right | the `-` is part of the song title |
 
-No fim sai uma **lista de palpites `(artista, música)`**, sem repetidos, do mais provável pro menos. O palpite invertido (`Música - Artista`) também entra.
+The result is a **list of `(artist, song)` guesses**, without duplicates, from most to least likely. The reversed guess (`Song - Artist`) goes in too.
 
-#### 3. Letra local primeiro
+#### 3. Local lyrics first
 
-Antes da internet, procura um `.lrc` na pasta `letras`. Compara nomes "normalizados" (só letras e números, minúsculas): nome igual, nome que termina com o título, ou título que contém o nome do arquivo (4 letras ou mais).
+Before going online, it looks for a `.lrc` in the `letras` folder. It compares "normalized" names (letters and digits only, lowercase): same name, a name ending with the title, or a title containing the file name (4+ characters).
 
-#### 4. Busca no LRCLIB
+#### 4. LRCLIB search
 
-Pra cada palpite, faz até duas buscas:
+For each guess, it makes up to two searches:
 
 ```
-GET https://lrclib.net/api/search?track_name=<música>&artist_name=<artista>
-GET https://lrclib.net/api/search?q=<artista música>
+GET https://lrclib.net/api/search?track_name=<song>&artist_name=<artist>
+GET https://lrclib.net/api/search?q=<artist song>
 ```
 
-- No máximo **9 requisições por música**. Para na primeira letra sincronizada válida.
-- Roda num `RunspacePool` em segundo plano, então a animação não trava esperando a internet.
-- Resultados marcados como `instrumental` são ignorados.
+- At most **9 requests per song**. It stops at the first valid synced lyrics.
+- Runs in a background `RunspacePool`, so the animation never freezes waiting for the internet.
+- Results flagged `instrumental` are skipped.
 
-#### 5. Validação (anti-letra-errada)
+#### 5. Validation (anti-wrong-lyrics)
 
-A busca livre devolve qualquer coisa, então cada resultado passa por um filtro:
+Free-text search returns anything, so every result goes through a filter:
 
-- os nomes normalizados da música precisam conter um ao outro, e o menor precisa ter **pelo menos 50% do tamanho** do maior (`rock` não casa com `rockrockremixaovivo`);
-- se tem artista, os nomes do artista também precisam conter um ao outro;
-- **sem artista:** só aceita nome **exatamente igual** e **duração com até 3 s** de diferença (senão pegaria música homônima de outro artista).
+- the normalized song names must contain each other, and the shorter one must be **at least 50% of the length** of the longer (`rock` doesn't match `rockrockremixlive`);
+- if there's an artist, the artist names must also contain each other;
+- **no artist:** only accepts an **exactly equal** name and a **duration within 3 s** (otherwise it would grab a same-named song by another artist).
 
-Entre os aprovados, ganha o de **duração mais parecida** com a do player. Se a diferença passar de 4 s, o log avisa que a letra pode atrasar (versão diferente).
+Among the approved ones, the one with the **closest duration** to the player wins. If the difference goes over 4 s, the log warns that the lyrics may lag (different version).
 
-#### 6. Montando a linha do tempo
+#### 6. Building the timeline
 
-- **Sincronizada (`.lrc`):** lê as marcas `[mm:ss.xx]`. Uma linha pode ter várias marcas, e cada uma vira uma entrada. Acento separado do caractere (`a` + `◌̃`) é juntado com `Normalize()`.
-- **Só texto:** espalha as linhas entre `min(12 s, 7%)` e `93%` da duração. Cada linha pesa `1,4 + 0,055 × caracteres`, e estrofe nova ganha uma pausa de 2,5 unidades.
-- **Refrão:** linhas que se repetem 3 vezes ou mais (ou 2, se nada repetir 3) viram refrão e ganham destaque.
-- **Ajuste por música:** `Ctrl+Alt+,` e `.` mudam a sincronia em 0,25 s. O ajuste fica salvo por `artista|música`.
+- **Synced (`.lrc`):** reads the `[mm:ss.xx]` tags. A line can have several tags, each one becomes an entry. Accents stored separately from their letter (`a` + `◌̃`) are joined with `Normalize()`.
+- **Plain text only:** spreads the lines between `min(12 s, 7%)` and `93%` of the duration. Each line weighs `1.4 + 0.055 × characters`, and a new stanza gets a 2.5-unit pause.
+- **Chorus:** lines repeated 3 or more times (or 2, if nothing repeats 3 times) become the chorus and get highlighted.
+- **Per-song offset:** `Ctrl+Alt+,` and `.` shift the sync by 0.25 s. The offset is saved per `artist|song`.
 
-#### 7. Ritmo e vibe
+#### 7. Rhythm and vibe
 
-- Captura o som que **sai** do PC pelo **WASAPI em modo loopback**, no dispositivo padrão.
-- Analisa energia e batidas na memória pra escolher a vibe: calma, dançante, pesada ou agitada. Nada é gravado em disco nem enviado.
-- A batida vai pro jogo também, pelo arquivo `LyricShot_batida.txt`.
+- Captures the sound **coming out** of the PC with **WASAPI in loopback mode**, on the default device.
+- Analyzes energy and beats in memory to pick the vibe: chill, groovy, heavy or hyped. Nothing is written to disk or sent anywhere.
+- The beat also goes to the game, through the `LyricShot_batida.txt` file.
 
-#### 8. A ponte com o jogo (IPC por arquivo)
+#### 8. The bridge to the game (file IPC)
 
-O `main.lua` roda dentro do jogo pelo UE4SS. Ele lê `pawn.DrinkerStatus.AlcoholCurrentPercent` (de 0 a 1), a câmera e os eventos, e conversa com o overlay por arquivos em `%TEMP%`:
+`main.lua` runs inside the game through UE4SS. It reads `pawn.DrinkerStatus.AlcoholCurrentPercent` (0 to 1), the camera and game events, and talks to the overlay through files in `%TEMP%`:
 
-| Arquivo | Quem escreve → quem lê | Conteúdo |
+| File | Writer → reader | Content |
 |---|---|---|
-| `LyricShot_jogo.txt` | jogo → overlay (~150 ms) | `bebedeira;valor bruto;vomitou;atual;máximo;total` |
-| `LyricShot_cam3d.txt` | jogo → overlay (todo quadro) | `seq;x;y;z;pitch;yaw;roll;fov;projeção;largura` |
-| `LyricShot_batida.txt` | overlay → jogo (~80×/s) | força da batida atual |
-| `LyricShot_volume.txt` | painel → jogo | `seq;música;voz;efeitos` (0 a 1) |
-| `LyricShot_som.txt` | jogo → painel | status dos canais de som do jogo |
-| `LyricShot_cmd.txt` | jogo (F8) / `Painel.cmd` → overlay | pedidos tipo "abrir o painel" |
+| `LyricShot_jogo.txt` | game → overlay (~150 ms) | `drunkenness;raw value;puked;current;max;total` |
+| `LyricShot_cam3d.txt` | game → overlay (every frame) | `seq;x;y;z;pitch;yaw;roll;fov;projection;width` |
+| `LyricShot_batida.txt` | overlay → game (~80×/s) | current beat strength |
+| `LyricShot_volume.txt` | panel → game | `seq;music;voice;effects` (0 to 1) |
+| `LyricShot_som.txt` | game → panel | status of the game's sound channels |
+| `LyricShot_cmd.txt` | game (F8) / `Painel.cmd` → overlay | requests like "open the panel" |
 
-Por que arquivo e não socket? Porque é simples, funciona com o Lua do UE4SS sem biblioteca extra e não precisa abrir porta de rede. O jogo é contado como "vivo" por **quadros**, não pelo relógio do jogo (que para nos menus). Assim pausar não dá "desconectado".
+Why files and not a socket? Because it's simple, works with UE4SS's Lua without extra libraries and doesn't need to open a network port. The game counts as "alive" by **frames**, not by the game clock (which stops in menus), so pausing doesn't trigger "disconnected".
 
-O `main.lua` também abre o overlay sozinho quando o jogo inicia (`-ComJogo` faz ele fechar junto com o jogo).
+`main.lua` also opens the overlay by itself when the game starts (`-ComJogo` makes it close together with the game).
 
-#### 9. Desenho
+#### 9. Rendering
 
-- Janela WPF sem borda, sempre por cima, do tamanho da tela, desenhada pela GPU (frame do DWM estendido).
-- **O clique atravessa:** a janela leva `WS_EX_TRANSPARENT | WS_EX_LAYERED`. O WPF tenta tirar esses estilos, então um `SetWindowSubclass` intercepta `WM_STYLECHANGING` e coloca os dois de volta.
-- **Letra 3D:** cada linha é presa num ponto do mundo na frente da câmera, e a cada quadro esse ponto é projetado na tela com a posição, rotação e FOV que vêm do `cam3d.txt`. Virou a câmera, a linha sai da tela.
-- **Bebedeira:** acima de certo nível, as letras de cada palavra são embaralhadas e trocadas (sem quebrar emoji nem acento) e o texto treme e balança. No nível PUKEY vem o apagão.
-- O C# (`LyricShot.Motor.cs` e `LyricShot.Painel.cs`) é compilado na hora pelo `Add-Type` do PowerShell. **Não tem etapa de build**: editou, abriu, rodou.
+- Borderless, always-on-top, full-screen WPF window, drawn by the GPU (extended DWM frame).
+- **Clicks go through:** the window carries `WS_EX_TRANSPARENT | WS_EX_LAYERED`. WPF tries to remove those styles, so a `SetWindowSubclass` intercepts `WM_STYLECHANGING` and puts both back.
+- **3D lyrics:** each line is pinned to a world point in front of the camera, and every frame that point is projected onto the screen using the position, rotation and FOV from `cam3d.txt`. Turn the camera and the line leaves the screen.
+- **Drunkenness:** above a certain level, the letters in each word get scrambled and swapped (without breaking emoji or accents) and the text shakes and sways. At PUKEY level, blackouts kick in.
+- **Language:** every on-screen string goes through `L.T("português", "English")`. Switching language in the panel rebuilds it on the spot.
+- The C# (`LyricShot.Motor.cs` and `LyricShot.Painel.cs`) is compiled on the fly by PowerShell's `Add-Type`. **There's no build step**: edit, open, run.
 
-#### Estrutura
+#### Layout
 
 ```
 LyricShot/
-├─ Scripts/main.lua          mod do UE4SS (bebedeira, câmera, volume, abre o overlay)
+├─ Scripts/main.lua          UE4SS mod (drunkenness, camera, volume, opens the overlay)
 └─ overlay/
-   ├─ LyricShot.ps1          laço principal: música, letra, atalhos, ponte com o jogo
-   ├─ LyricShot.Motor.cs     desenho, efeitos, áudio, 3D, janela
-   ├─ LyricShot.Painel.cs    painel de ajustes e resumo da noitada
-   ├─ MostrarResumo.ps1      janelinha do cartão no fim da noite
-   ├─ fontes/                fontes livres (OFL / CC0)
-   └─ letras/                seus .lrc
-instalador/                  Instalar.ps1 e Desinstalar.ps1
+   ├─ LyricShot.ps1          main loop: song, lyrics, shortcuts, game bridge
+   ├─ LyricShot.Motor.cs     rendering, effects, audio, 3D, window, language
+   ├─ LyricShot.Painel.cs    settings panel and night recap
+   ├─ MostrarResumo.ps1      small window with the end-of-night card
+   ├─ fontes/                free fonts (OFL / CC0)
+   └─ letras/                your .lrc files
+instalador/                  Instalar.ps1 and Desinstalar.ps1
 ```
 
-#### Pra desenvolver
+#### Developing
 
-- `LyricShot/overlay/Demo.cmd` roda a letra **sem o jogo**, com bebedeira simulada.
-- `LyricShot.ps1 -Demo -SairApos 5` abre, roda 5 s e fecha (bom pra testar se compila).
-- Log em `%TEMP%\LyricShot_overlay.log`, com qual letra foi achada e por quê.
-- No jogo, **F7** tira uma "foto" das variáveis do personagem em `%TEMP%\LyricShot_descobertas.txt`. Foi assim que a bebedeira foi descoberta.
-- Instalador com `-PastaJogo <pasta> -SemPausa -IgnorarJogoAberto` pra testar numa pasta falsa.
+- `LyricShot/overlay/Demo.cmd` runs the lyrics **without the game**, with simulated drunkenness.
+- `LyricShot.ps1 -Demo -SairApos 5` opens, runs for 5 s and closes (good for checking it compiles).
+- Log at `%TEMP%\LyricShot_overlay.log`, including which lyrics were found and why.
+- In game, **F7** takes a "snapshot" of the character's variables into `%TEMP%\LyricShot_descobertas.txt`. That's how the drunkenness value was found.
+- Installer with `-PastaJogo <folder> -SemPausa -IgnorarJogoAberto` to test on a fake folder.
 
-Pull request é bem-vindo. 💜
+The code comments are in Portuguese. Pull requests are welcome, in either language. 💜
 
 ---
 
-## 📜 Créditos e licenças
+## 📜 Credits and licenses
 
-- Código do Lyric Shot: [MIT](LICENSE).
-- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS): MIT, baixado do projeto oficial na hora da instalação (não vem junto).
-- Letras: [LRCLIB](https://lrclib.net), feito pela comunidade. Cadastre letras lá!
-- Fontes em `overlay/fontes`: Amarante (Sorkin Type) e Oswald (The Oswald Project Authors), SIL Open Font License 1.1; Jupiteroid (GGBotNet), CC0. As licenças estão na mesma pasta.
-- PUKEY GODDESS SHOT TRICK pertence aos seus criadores. Este repositório não contém nenhum arquivo do jogo.
+- Lyric Shot code: [MIT](LICENSE).
+- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS): MIT, downloaded from the official project at install time (not bundled).
+- Lyrics: [LRCLIB](https://lrclib.net), community-made. Add lyrics there!
+- Fonts in `overlay/fontes`: Amarante (Sorkin Type) and Oswald (The Oswald Project Authors), SIL Open Font License 1.1; Jupiteroid (GGBotNet), CC0. Licenses are in the same folder.
+- PUKEY GODDESS SHOT TRICK belongs to its creators. This repository contains no game files.
 
 <div align="center">
 
-**Beba água. Cante alto. Erre a letra.** 🍸♪
+**Drink water. Sing loud. Get the lyrics wrong.** 🍸♪
 
 </div>
-
----
-
-### 🇺🇸 English (short)
-
-**Lyric Shot** is a fan-made mod for **PUKEY GODDESS SHOT TRICK** that shows the synced lyrics of whatever you're playing on Windows, dancing inside the game and getting drunker along with the character. It has 3D world-anchored lines, a karaoke mode, album-cover colors and a volume mixer.
-
-- **Works with** anything that shows up in the Windows media controls: Spotify, YouTube Music, YouTube in the browser, and most web or desktop players. Players that don't report to Windows (VLC, foobar2000...) won't be detected.
-- **How lyrics are found:** it reads the title and artist from Windows, cleans up messy video titles, searches [LRCLIB](https://lrclib.net) and only accepts a match when the name, artist and duration agree. Synced lyrics are preferred. Plain lyrics get estimated timing. If nothing is found, it shows "sem letra" (no lyrics). You can also drop your own `.lrc` files in the `letras` folder.
-- **Expect misses** on instrumentals, very new or obscure tracks, covers and oddly titled videos.
-- **Install:** download the release ZIP, extract it, double-click `Instalar.bat`. It finds the game on Steam, installs the official UE4SS v4.0.0 if it's missing (SHA-256 verified) and enables the mod. **Uninstall:** `Desinstalar.bat`. Use borderless window mode.
-- MIT licensed. Not affiliated with the game's developers.

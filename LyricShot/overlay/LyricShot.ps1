@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  LYRIC SHOT 1.0 — overlay de letras para PUKEY GODDESS SHOT TRICK
+  LYRIC SHOT 1.1 — overlay de letras para PUKEY GODDESS SHOT TRICK
   -------------------------------------------------------------------
   - Lê a música do Spotify / YouTube Music / qualquer player do controle de mídia do Windows
   - Busca a letra sincronizada (LRCLIB) ou usa .lrc da pasta "letras"
@@ -60,7 +60,6 @@ $ArquivoJogo   = Join-Path $env:TEMP 'LyricShot_jogo.txt'
 $ArquivoCmd    = Join-Path $env:TEMP 'LyricShot_cmd.txt'     # pedidos de fora (F8 no jogo, Painel.cmd)
 $ModoNomes     = @('Vivo', 'Arco', 'Esquerda', 'Direita', 'Baixo', 'Espalhado', 'Onda', 'Escada', 'Pilha', 'Adesivos', 'Manchete')
 $VibeNomes     = @('Auto', 'Calma', 'Dancante', 'Pesada', 'Agitada')
-$VibeBonito    = @{ Auto = 'Automática'; Calma = 'Calma'; Dancante = 'Dançante'; Pesada = 'Pesada'; Agitada = 'Agitada' }
 
 function Write-Log([string]$msg) {
     try { Add-Content -Path $ArquivoLog -Value ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $msg) -Encoding UTF8 } catch {}
@@ -105,6 +104,9 @@ if ($Modo -and $ModoNomes -contains $Modo) { $Ajustes.Modo = $Modo }
 if (-not ($ModoNomes -contains [string]$Ajustes.Modo)) { $Ajustes.Modo = 'Vivo' }
 if ($Vibe -and $VibeNomes -contains $Vibe) { $Ajustes.Vibe = $Vibe }
 if (-not ($VibeNomes -contains [string]$Ajustes.Vibe)) { $Ajustes.Vibe = 'Auto' }
+[LB.L]::Set([string]$Ajustes.Idioma)
+# texto no idioma escolhido no painel (português ou inglês)
+function Tr([string]$pt, [string]$en) { if ([LB.L]::En) { $en } else { $pt } }
 function Save-Ajustes {
     try { New-Item -ItemType Directory -Force $PastaDados | Out-Null; ($Ajustes | ConvertTo-Json) | Set-Content -Path $ArquivoConfig -Encoding UTF8 } catch {}
 }
@@ -160,7 +162,7 @@ $CoverScript = {
     foreach ($c in $Cands) {
         $wc = New-Object Net.WebClient
         $wc.Encoding = [Text.Encoding]::UTF8
-        $wc.Headers.Add('User-Agent', 'LyricShot/1.0 (overlay de letras)')
+        $wc.Headers.Add('User-Agent', 'LyricShot/1.1 (overlay de letras)')
         try {
             $q = ("$($c[0]) $($c[1])").Trim()
             $r = $wc.DownloadString('https://itunes.apple.com/search?media=music&entity=song&limit=1&term=' + [uri]::EscapeDataString($q)) | ConvertFrom-Json
@@ -243,7 +245,7 @@ $FetchScript = {
     function Get-Json([string]$url) {
         $wc = New-Object Net.WebClient
         $wc.Encoding = [Text.Encoding]::UTF8
-        $wc.Headers.Add('User-Agent', 'LyricShot/1.0 (overlay de letras)')
+        $wc.Headers.Add('User-Agent', 'LyricShot/1.1 (overlay de letras)')
         try { $wc.DownloadString($url) | ConvertFrom-Json } finally { $wc.Dispose() }
     }
     function N([string]$s) { if (-not $s) { return '' }; ($s.ToLowerInvariant() -replace '[^\p{L}\p{N}]+', '') }
@@ -377,7 +379,7 @@ function Get-LyricRate($lyr) {
 }
 
 function Get-NivelNome([double]$d) {
-    if ($d -lt 0.15) { 'Sóbrio' } elseif ($d -lt 0.35) { 'Alegrinho' } elseif ($d -lt 0.55) { 'Tonto' } elseif ($d -lt 0.8) { 'Bêbado' } else { 'PUKEY' }
+    [LB.L]::Nivel($d)
 }
 
 # letra de demonstração (texto original do mod)
@@ -446,7 +448,7 @@ Set-StageGeometry
 $S = @{
     Bebedeira = [math]::Max([double]0, [math]::Min([double]1, $(if ($Bebedeira -gt 1) { $Bebedeira / 100 } else { $Bebedeira })))
     EffD = 0.0; Offset = 0.0; Hidden = $false; DoJogo = $false; JogoVisto = $false; JogoUltimo = -1.0
-    Track = $null; TrackKey = ''; TrackSeed = 0; Lyrics = $null; Status = 'nenhuma música tocando'; Fetch = $null
+    Track = $null; TrackKey = ''; TrackSeed = 0; Lyrics = $null; Status = (Tr 'nenhuma música tocando' 'no song playing'); Fetch = $null
     LocalPos = 0.0; Playing = $false
     LastPoll = [DateTime]::MinValue; LastFrame = [DateTime]::UtcNow; LastTop = [DateTime]::UtcNow; LastGameCheck = [DateTime]::UtcNow
     GameMissing = 0; Keys = @{}; LastError = ''
@@ -464,7 +466,7 @@ function Show-Resumo {
         $cartao = $ov.Sessao.SalvarCartao(); Write-Log "resumo salvo: $cartao"
         $mostrar = Join-Path $PSScriptRoot 'MostrarResumo.ps1'
         if (Test-Path $mostrar) {
-            Start-Process powershell -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', "`"$mostrar`"", '-Imagem', "`"$cartao`"")
+            Start-Process powershell -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', "`"$mostrar`"", '-Imagem', "`"$cartao`"", '-Idioma', $(if ([LB.L]::En) { 'en' } else { 'pt' }))
         } else { Start-Process $cartao }
     } catch { Write-Log "erro no resumo: $($_.Exception.Message)" }
 }
@@ -484,7 +486,7 @@ $PainelUI.add_Changed({
 })
 function Switch-Painel {
     $PainelUI.Toggle()
-    if ($PainelUI.IsOpen) { $hud.Toast('PAINEL ABERTO  ·  Esc fecha', 1.4, $false) }
+    if ($PainelUI.IsOpen) { $hud.Toast((Tr 'PAINEL ABERTO  ·  Esc fecha' 'PANEL OPEN  ·  Esc closes'), 1.4, $false) }
 }
 
 $Pool =[runspacefactory]::CreateRunspacePool(1, 2); $Pool.Open()
@@ -526,12 +528,12 @@ function Receive-Lyrics {
         Write-Log ("letra: {0} (sincronizada · letra {1:0}s, música {2:0}s{3})" -f $result.Name, [double]$result.Dur, $durM, $aviso)
     } elseif ($result -and $result.Kind -eq 'plain') {
         $dur = if ($S.Track) { [double]$S.Track.Duration } else { 0 }
-        $S.Lyrics = ConvertFrom-Plain ([string]$result.Text) $dur ([double]$result.Dur); $S.Status = 'letra com tempo estimado'
+        $S.Lyrics = ConvertFrom-Plain ([string]$result.Text) $dur ([double]$result.Dur); $S.Status = (Tr 'letra com tempo estimado' 'lyrics with estimated timing')
         $audio.LyricRate = Get-LyricRate $S.Lyrics
-        $hud.Toast('letra sem sincronia  ·  tempo estimado (Ctrl+Alt+ , . ajusta)', 3, $false)
+        $hud.Toast((Tr 'letra sem sincronia  ·  tempo estimado (Ctrl+Alt+ , . ajusta)' 'lyrics not synced  ·  estimated timing (Ctrl+Alt+ , . adjusts)'), 3, $false)
         Write-Log "letra: $($result.Name) (sem tempo, estimada)"
     } else {
-        $S.Lyrics = $null; $S.Status = 'sem letra pra essa música'; $hud.Toast('sem letra pra essa música', 2.2, $false)
+        $S.Lyrics = $null; $S.Status = (Tr 'sem letra pra essa música' 'no lyrics for this song'); $hud.Toast($S.Status, 2.2, $false)
         if ($S.Track) { Write-Log "sem letra: $($S.Track.Artist) | $($S.Track.Title)" }
     }
 }
@@ -541,7 +543,7 @@ function Update-Media {
     # erro passageiro do Windows: mantém a música que já estava (antes ela era esquecida e a letra buscada de novo)
     try { $np = Get-NowPlaying } catch { return }
     if (-not $np) {
-        $S.Track = $null; $S.TrackKey = ''; $S.Lyrics = $null; $S.Status = 'nenhuma música tocando'; $S.Playing = $false
+        $S.Track = $null; $S.TrackKey = ''; $S.Lyrics = $null; $S.Status = (Tr 'nenhuma música tocando' 'no song playing'); $S.Playing = $false
         $ov.Sessao.Musica($null, $null); $stage.CoverPal = $null
         return
     }
@@ -557,8 +559,8 @@ function Update-Media {
         if ($Ajustes.AvisoMusica) { $hud.NowPlaying([string]$np.Title, [string]$np.Artist, 6) }
         $local = Find-LocalLrc $np
         $audio.LyricRate = 0
-        if ($local) { $S.Lyrics = ConvertFrom-Lrc $local; $S.Status = 'letra local'; $audio.LyricRate = Get-LyricRate $S.Lyrics }
-        else { $S.Status = 'procurando letra...'; Start-LyricsFetch $np }
+        if ($local) { $S.Lyrics = ConvertFrom-Lrc $local; $S.Status = (Tr 'letra local' 'local lyrics'); $audio.LyricRate = Get-LyricRate $S.Lyrics }
+        else { $S.Status = (Tr 'procurando letra...' 'looking for lyrics...'); Start-LyricsFetch $np }
     }
     $S.Track = $np; $S.Playing = $np.Playing
     # o relógio local anda sozinho entre as leituras; se escorregou do player, corrige
@@ -625,40 +627,40 @@ function Update-Bridge($now, [double]$t) {
         $fc = [IO.Path]::Combine($env:TEMP, 'LyricShot_cam3d.txt')
         try { if ([IO.File]::Exists($fc) -and ($now - [IO.File]::GetLastWriteTimeUtc($fc)).TotalSeconds -lt 5) { $S.DoJogo = $true } } catch {}
     }
-    if ($S.DoJogo -and -not $was) { if (-not $S.JogoVisto) { $hud.Toast('JOGO CONECTADO  ·  bebedeira ao vivo', 2.4, $false) }; $S.JogoVisto = $true }
-    if ($was -and -not $S.DoJogo) { $hud.Toast('jogo desconectado  ·  modo manual', 2.4, $false); $S.JogoUltimo = -1.0 }
+    if ($S.DoJogo -and -not $was) { if (-not $S.JogoVisto) { $hud.Toast((Tr 'JOGO CONECTADO  ·  bebedeira ao vivo' 'GAME CONNECTED  ·  live drunkenness'), 2.4, $false) }; $S.JogoVisto = $true }
+    if ($was -and -not $S.DoJogo) { $hud.Toast((Tr 'jogo desconectado  ·  modo manual' 'game disconnected  ·  manual mode'), 2.4, $false); $S.JogoUltimo = -1.0 }
 }
 
 function Invoke-Hotkeys([double]$t) {
     if (Test-Combo 0x42) { $S.Bebedeira = [math]::Min([double]1, $S.Bebedeira + $Config.PassoShot); $stage.Shot($t, $false); $null = $ov.Sessao.Shot() }
-    if (Test-Combo 0x4E) { $S.Bebedeira = [math]::Max([double]0, $S.Bebedeira - $Config.PassoShot); $hud.Toast('água...', 1.2, $false) }
-    if (Test-Combo 0x30) { $S.Bebedeira = 0; $hud.Toast('sóbrio de novo', 1.4, $false) }
-    if (Test-Combo 0xBC) { $S.Offset -= 0.25; if ($S.TrackKey) { $SyncPorMusica[$S.TrackKey] = $S.Offset; Save-Sync }; $hud.Toast(('sincronia desta música {0:+0.00;-0.00;0} s' -f $S.Offset), 1.2, $false) }
-    if (Test-Combo 0xBE) { $S.Offset += 0.25; if ($S.TrackKey) { $SyncPorMusica[$S.TrackKey] = $S.Offset; Save-Sync }; $hud.Toast(('sincronia desta música {0:+0.00;-0.00;0} s' -f $S.Offset), 1.2, $false) }
+    if (Test-Combo 0x4E) { $S.Bebedeira = [math]::Max([double]0, $S.Bebedeira - $Config.PassoShot); $hud.Toast((Tr 'água...' 'water...'), 1.2, $false) }
+    if (Test-Combo 0x30) { $S.Bebedeira = 0; $hud.Toast((Tr 'sóbrio de novo' 'sober again'), 1.4, $false) }
+    if (Test-Combo 0xBC) { $S.Offset -= 0.25; if ($S.TrackKey) { $SyncPorMusica[$S.TrackKey] = $S.Offset; Save-Sync }; $hud.Toast(((Tr 'sincronia desta música {0:+0.00;-0.00;0} s' 'sync for this song {0:+0.00;-0.00;0} s') -f $S.Offset), 1.2, $false) }
+    if (Test-Combo 0xBE) { $S.Offset += 0.25; if ($S.TrackKey) { $SyncPorMusica[$S.TrackKey] = $S.Offset; Save-Sync }; $hud.Toast(((Tr 'sincronia desta música {0:+0.00;-0.00;0} s' 'sync for this song {0:+0.00;-0.00;0} s') -f $S.Offset), 1.2, $false) }
     if (Test-Combo 0x48) {
         $S.Hidden = -not $S.Hidden
-        $hud.Toast($(if ($S.Hidden) { 'letra escondida  (Ctrl+Alt+H volta)' } else { 'letra de volta!' }), 1.6, $false)
+        $hud.Toast($(if ($S.Hidden) { Tr 'letra escondida  (Ctrl+Alt+H volta)' 'lyrics hidden  (Ctrl+Alt+H brings them back)' } else { Tr 'letra de volta!' 'lyrics are back!' }), 1.6, $false)
     }
     if (-not $S.Calib -and (Test-Combo 0x4B)) {
         $Ajustes.Karaoke = -not $Ajustes.Karaoke; Save-Ajustes; $PainelUI.Refresh()
-        $hud.Toast($(if ($Ajustes.Karaoke) { 'MODO KARAOKÊ  ·  canta junto!' } else { 'karaokê desligado' }), 1.6, $false)
+        $hud.Toast($(if ($Ajustes.Karaoke) { Tr 'MODO KARAOKÊ  ·  canta junto!' 'KARAOKE MODE  ·  sing along!' } else { Tr 'karaokê desligado' 'karaoke off' }), 1.6, $false)
     }
     if (Test-Combo 0x4D) {
         $i = [array]::IndexOf($ModoNomes, [string]$Ajustes.Modo)
         $Ajustes.Modo = $ModoNomes[($i + 1) % $ModoNomes.Count]; Save-Ajustes; $S.LastId = [int]::MinValue
-        $hud.Toast("POSIÇÃO: $($Ajustes.Modo.ToUpper())", 1.6, $false); $PainelUI.Refresh()
+        $hud.Toast("$(Tr 'POSIÇÃO' 'POSITION'): $(([LB.L]::Modo([string]$Ajustes.Modo)).ToUpper())", 1.6, $false); $PainelUI.Refresh()
     }
     if (Test-Combo 0x56) {
         $i = [array]::IndexOf($VibeNomes, [string]$Ajustes.Vibe)
         $Ajustes.Vibe = $VibeNomes[($i + 1) % $VibeNomes.Count]; Save-Ajustes; Set-VibeForced; $PainelUI.Refresh()
-        $hud.Toast("VIBE: $($VibeBonito[$Ajustes.Vibe].ToUpper())$(if ($Ajustes.Vibe -eq 'Auto') { '  (escutando a música)' })", 1.8, $false)
+        $hud.Toast("VIBE: $(([LB.L]::Vibe([string]$Ajustes.Vibe)).ToUpper())$(if ($Ajustes.Vibe -eq 'Auto') { Tr '  (escutando a música)' '  (listening to the song)' })", 1.8, $false)
     }
     if (Test-Combo 0x50) { Switch-Painel }
     if (Test-Combo 0x41) { Switch-Painel }
     if (Test-Combo 0x43) {
         $S.Calib = -not $S.Calib; $stage.Calibrating = $S.Calib
-        if ($S.Calib) { $hud.Toast("CALIBRAR ARCO`nI K J L move · U O raio · C salva", 4, $false) }
-        else { Save-Ajustes; $hud.Toast('arco salvo!', 1.4, $false) }
+        if ($S.Calib) { $hud.Toast((Tr "CALIBRAR ARCO`nI K J L move · U O raio · C salva" "CALIBRATE ARC`nI K J L move · U O radius · C saves"), 4, $false) }
+        else { Save-Ajustes; $hud.Toast((Tr 'arco salvo!' 'arc saved!'), 1.4, $false) }
     }
     if ($S.Calib) {
         $step = 0.01
@@ -670,7 +672,7 @@ function Invoke-Hotkeys([double]$t) {
         if (Test-Combo 0x4F) { $Ajustes.Raio = [math]::Min([double]0.45, [double]$Ajustes.Raio + $step) }
         Set-StageGeometry
     }
-    if (Test-Combo 0x51) { $hud.Toast('até a próxima rodada!', 0.6, $false); $win.Close() }
+    if (Test-Combo 0x51) { $hud.Toast((Tr 'até a próxima rodada!' 'see you next round!'), 0.6, $false); $win.Close() }
 }
 
 # onde a linha aparece: depende da vibe (números em Stage: Arco=0 ... Manchete=9)
@@ -781,7 +783,7 @@ $timer.add_Tick({
         }
         if ($S.VoltaToast -gt 0 -and $t -ge $S.VoltaToast) {
             $S.VoltaToast = -1
-            $hud.Toast(@('... onde eu tava?', '... que música é essa?', '... perdi o fio da meada', '... apaguei, né?')[$Rand.Next(4)], 1.6, $false)
+            $hud.Toast($(if ([LB.L]::En) { @('... where was I?', '... what song is this?', '... I lost the plot', '... I blacked out, huh?') } else { @('... onde eu tava?', '... que música é essa?', '... perdi o fio da meada', '... apaguei, né?') })[$Rand.Next(4)], 1.6, $false)
         }
         $d  = $S.EffD
         $dq = [math]::Round($d * 20) / 20
@@ -851,16 +853,16 @@ $timer.add_Tick({
 
         # ----- selo -----
         $pct = [int][math]::Round($S.Bebedeira * 100)
-        $l1 = if ($Demo) { "demonstração · $(Get-NivelNome $S.Bebedeira) $pct%" }
-              elseif ($S.DoJogo) { "jogo conectado · $(Get-NivelNome $S.Bebedeira) $pct%" }
-              else { "jogo não detectado · manual $pct%" }
-        $l2 = if ($S.Track) { "♪ $($S.Track.Title) — $($S.Track.Artist)" } else { 'nenhuma música tocando' }
+        $l1 = if ($Demo) { "$(Tr 'demonstração' 'demo') · $(Get-NivelNome $S.Bebedeira) $pct%" }
+              elseif ($S.DoJogo) { "$(Tr 'jogo conectado' 'game connected') · $(Get-NivelNome $S.Bebedeira) $pct%" }
+              else { "$(Tr 'jogo não detectado' 'game not detected') · manual $pct%" }
+        $l2 = if ($S.Track) { "♪ $($S.Track.Title) — $($S.Track.Artist)" } else { Tr 'nenhuma música tocando' 'no song playing' }
         if ($S.Status) { $l2 += "  ($($S.Status))" }
         if ($l2.Length -gt 62) { $l2 = $l2.Substring(0, 60) + '…' }
         $ouvindo = $audio.Active($t)
         $bpm = if ($ouvindo -and $audio.Bpm -gt 0) { " $([int]$audio.Bpm) bpm" } else { '' }
-        $fonte = if ($Ajustes.Vibe -ne 'Auto') { 'fixa' } elseif ($ouvindo) { 'ouvindo' } elseif ($audio.LyricRate -gt 0) { 'pela letra' } else { 'sem som' }
-        $l3 = "vibe $($ov.VibeName)$bpm ($fonte) · posição $($Ajustes.Modo)$(if ($stage.WorldLive($t)) { ' 3D' }) · F8 painel"
+        $fonte = if ($Ajustes.Vibe -ne 'Auto') { Tr 'fixa' 'fixed' } elseif ($ouvindo) { Tr 'ouvindo' 'listening' } elseif ($audio.LyricRate -gt 0) { Tr 'pela letra' 'from lyrics' } else { Tr 'sem som' 'no sound' }
+        $l3 = "vibe $($ov.VibeName)$bpm ($fonte) · $(Tr 'posição' 'position') $([LB.L]::Modo([string]$Ajustes.Modo))$(if ($stage.WorldLive($t)) { ' 3D' }) · F8 $(Tr 'painel' 'panel')"
         $state = if ($S.DoJogo -or $Demo) { 2 } elseif ($S.Track) { 1 } else { 0 }
         $hud.SetStatus("$l1`n$l2`n$l3", $state, $S.Bebedeira, $S.Hidden)
     }
@@ -879,11 +881,11 @@ $win.add_Closed({
     $win.Dispatcher.InvokeShutdown()
 })
 
-Write-Log "LYRIC SHOT 1.0 iniciado (posição $($Ajustes.Modo), vibe $($Ajustes.Vibe)$(if ($ComJogo) { ', aberto pelo jogo' })$(if ($Demo) { ', demo' }))"
+Write-Log "LYRIC SHOT 1.1 iniciado (idioma $(if ([LB.L]::En) { 'en' } else { 'pt' }), posição $($Ajustes.Modo), vibe $($Ajustes.Vibe)$(if ($ComJogo) { ', aberto pelo jogo' })$(if ($Demo) { ', demo' }))"
 Write-Host '  Ctrl+Alt+A (ou F8 no jogo) abre o painel.  Ctrl+Alt+Q sai.'
-$hud.Toast('MOD LYRIC SHOT ATIVADO', 3.2, $true)
-$hud.Toast('F8  ou  Ctrl+Alt+A  =  painel do Lyric Shot', 2.4, $false)
-if ($Ajuda) { $hud.ToggleHelp(0, [string]$Ajustes.Modo, [string]$VibeBonito[$Ajustes.Vibe], $false) }
+$hud.Toast((Tr 'MOD LYRIC SHOT ATIVADO' 'LYRIC SHOT MOD ON'), 3.2, $true)
+$hud.Toast((Tr 'F8  ou  Ctrl+Alt+A  =  painel do Lyric Shot' 'F8  or  Ctrl+Alt+A  =  Lyric Shot panel'), 2.4, $false)
+if ($Ajuda) { $hud.ToggleHelp(0, [LB.L]::Modo([string]$Ajustes.Modo), [LB.L]::Vibe([string]$Ajustes.Vibe), $false) }
 $timer.Start()
 $win.Show()
 if ($Painel) { $PainelUI.Show(); if ($Aba) { $PainelUI.Select($Aba) } }
