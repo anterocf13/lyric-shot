@@ -1,0 +1,6 @@
+# letras .lrc pessoais (o LEIA-ME fica)
+LyricShot/overlay/letras/*.lrc
+# arquivos de teste e do sistema
+*.log
+Thumbs.db
+desktop.ini

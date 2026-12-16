@@ -1,0 +1,9 @@
+﻿Coloque aqui letras sincronizadas (.lrc) para músicas que o LRCLIB não tem,
+por exemplo as músicas do próprio PUKEY GODDESS SHOT TRICK.
+
+Nome do arquivo:  Artista - Título.lrc   (ou só  Título.lrc)
+Formato de cada linha:  [minuto:segundo.centésimos] texto
+
+Exemplo:
+[00:12.50] primeira linha da música
+[00:16.80] segunda linha da música
