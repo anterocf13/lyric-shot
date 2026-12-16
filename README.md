@@ -148,12 +148,12 @@ Dois cliques em **`Desinstalar.bat`**. Ele tira o mod e pergunta se você quer t
 
 Duas versões, escolha a sua:
 
-- **[🎭 Versão LARPer](#-versão-larper-entenda-em-30-segundos-e-finja-que-é-dev)**: entenda em 30 segundos e saia falando como se tivesse escrito o código.
-- **[🤓 Versão técnica](#-versão-técnica)**: como a letra chega de verdade até o jogo, com API, regex e arquivo por arquivo.
+- **[☕ Versão simplificada](#-versão-simplificada)**: o essencial em 30 segundos, sem termo técnico.
+- **[🤓 Versão técnica](#-versão-técnica)**: como a letra chega até o jogo em detalhe, com API, regras de busca e arquivo por arquivo.
 
 ---
 
-### 🎭 Versão LARPer (entenda em 30 segundos e finja que é dev)
+### ☕ Versão simplificada
 
 O Lyric Shot é basicamente quatro fofocas acontecendo ao mesmo tempo:
 
@@ -164,12 +164,7 @@ O Lyric Shot é basicamente quatro fofocas acontecendo ao mesmo tempo:
 
 Aí uma **janela invisível** por cima do jogo desenha a letra, deixando ela mais torta quanto mais bêbada a personagem estiver. O mouse atravessa a janela, então você joga normal.
 
-**Frases prontas pra falar na call e parecer sênior:**
-> *"Ah, é só um overlay WPF transparente consumindo o SMTC do Windows, com fuzzy match no LRCLIB e IPC por arquivo com um mod Lua do UE4SS. Nada demais."*
-
-> *"A sincronia é client-side, eu extrapolo a posição do player pelo timestamp da última atualização."*
-
-(Tudo isso é verdade. Se alguém perguntar mais, mande ler a versão técnica. 😎)
+Resumindo: nada de login, nada de mexer nos arquivos do jogo. O mod só junta o que o Windows, o site de letras e o jogo já contam, e desenha por cima.
 
 ---
 
