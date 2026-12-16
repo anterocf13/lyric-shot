@@ -129,7 +129,7 @@ Achou bug? **[Abre uma issue](../../issues)** com o nome da música e o app que 
 
 ---
 
-## 🗑️ Desinstalar
+## 🧹 Desinstalar
 
 Dois cliques em **`Desinstalar.bat`**. Ele tira o mod e pergunta se você quer tirar também o UE4SS (outros mods podem usar) e os seus ajustes. Se você tinha letras `.lrc` suas, elas são guardadas em `Documentos\Lyric Shot - letras` antes.
 
