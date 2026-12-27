@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  LYRIC SHOT 1.2 — overlay de letras para PUKEY GODDESS SHOT TRICK
+  LYRIC SHOT 1.3 — overlay de letras para PUKEY GODDESS SHOT TRICK
   -------------------------------------------------------------------
   - Lê a música do Spotify / YouTube Music / qualquer player do controle de mídia do Windows
   - Busca a letra sincronizada (LRCLIB) ou usa .lrc da pasta "letras"
@@ -170,7 +170,7 @@ $CoverScript = {
     foreach ($c in $Cands) {
         $wc = New-Object Net.WebClient
         $wc.Encoding = [Text.Encoding]::UTF8
-        $wc.Headers.Add('User-Agent', 'LyricShot/1.2 (overlay de letras)')
+        $wc.Headers.Add('User-Agent', 'LyricShot/1.3 (overlay de letras)')
         try {
             $q = ("$($c[0]) $($c[1])").Trim()
             $r = $wc.DownloadString('https://itunes.apple.com/search?media=music&entity=song&limit=1&term=' + [uri]::EscapeDataString($q)) | ConvertFrom-Json
@@ -262,7 +262,7 @@ $FetchScript = {
     function Get-Json([string]$url) {
         # com limite de tempo: o WebClient espera até 100 s calado, e a música acaba antes de a letra chegar
         $rq = [Net.HttpWebRequest]::Create($url)
-        $rq.UserAgent = 'LyricShot/1.2 (overlay de letras)'; $rq.Timeout = 12000; $rq.ReadWriteTimeout = 12000
+        $rq.UserAgent = 'LyricShot/1.3 (overlay de letras)'; $rq.Timeout = 12000; $rq.ReadWriteTimeout = 12000
         $rs = $rq.GetResponse()
         try { $rd = New-Object IO.StreamReader($rs.GetResponseStream(), [Text.Encoding]::UTF8); $rd.ReadToEnd() | ConvertFrom-Json } finally { $rs.Close() }
     }
@@ -917,7 +917,7 @@ $win.add_Closed({
     $win.Dispatcher.InvokeShutdown()
 })
 
-Write-Log "LYRIC SHOT 1.2 iniciado (idioma $(if ([LB.L]::En) { 'en' } else { 'pt' }), posição $($Ajustes.Modo), vibe $($Ajustes.Vibe)$(if ($ComJogo) { ', aberto pelo jogo' })$(if ($Demo) { ', demo' }))"
+Write-Log "LYRIC SHOT 1.3 iniciado (idioma $(if ([LB.L]::En) { 'en' } else { 'pt' }), posição $($Ajustes.Modo), vibe $($Ajustes.Vibe)$(if ($ComJogo) { ', aberto pelo jogo' })$(if ($Demo) { ', demo' }))"
 Write-Host '  Ctrl+Alt+A (ou F8 no jogo) abre o painel.  Ctrl+Alt+Q sai.'
 $hud.Toast((Tr 'MOD LYRIC SHOT ATIVADO' 'LYRIC SHOT MOD ON'), 3.2, $true)
 $hud.Toast((Tr 'F8  ou  Ctrl+Alt+A  =  painel do Lyric Shot' 'F8  or  Ctrl+Alt+A  =  Lyric Shot panel'), 2.4, $false)

@@ -668,6 +668,9 @@ namespace LB
         public VibeStyle Style;
         // letra no mundo 3D: ponto do mundo onde a linha nasceu e onde ela está na tela agora
         public bool Anch; public double AnchAt, AX, AY, AZ, ARoll, D0, Sx = double.NaN, Sy, Sk = 1, Sr, Vis = 1;
+        // rastro (frases antigas que ficam no ar), perspectiva de lado e tempo fora da tela
+        public double DX, DY, Sw = 1, Fade = 1, FadeTo = 1, TrailAt = -1, Up, UpTo, Back, BackTo, Side, SideTo, Fora; public int Slot, Lado = 1;
+        public void Largura(out double a, out double b) { a = Cx; b = Cx; foreach (var g in Glyphs) { a = Math.Min(a, g.X - g.W / 2); b = Math.Max(b, g.X + g.W / 2); } }
         }
 
     // câmera do jogo (vem do mod do UE4SS em %TEMP%\LyricShot_cam3d.txt), pra prender a letra num ponto do mundo
@@ -871,6 +874,7 @@ namespace LB
                     // (antes ela prendia de novo na frente da câmera a cada segundo e ficava pulando)
                     current.Anch = old.Anch; current.AnchAt = old.AnchAt; current.AX = old.AX; current.AY = old.AY; current.AZ = old.AZ;
                     current.ARoll = old.ARoll; current.D0 = old.D0;
+                    current.DX = old.DX; current.DY = old.DY; current.Sw = old.Sw; current.Fade = old.Fade; current.Fora = old.Fora;
                     if (old.Anch && !double.IsNaN(old.Sx)) { current.Sx = old.Sx; current.Sy = old.Sy; current.Sk = old.Sk; current.Sr = old.Sr; current.Vis = old.Vis; }
                 }
                 if (current != null)
@@ -881,11 +885,52 @@ namespace LB
                     }
                 return;
             }
-            if (current != null) { current.ExitStart = t; exiting.Add(current); current = null; }
+            // no cenário, a frase cantada não some na hora: fica no ar, atrás da nova (só frases de verdade, não "♪ ♫ ♪")
+            bool rastro = Trail3D && current != null && current.Id != id && current.Id >= 0 && current.Id < 100000 && current.Anch && current.Fora <= 0 && WorldLive(t);
+            if (rastro) { current.TrailAt = t; trail.Add(current); current = null; }
+            else if (current != null) { current.ExitStart = t; exiting.Add(current); current = null; }
             if (string.IsNullOrEmpty(text)) return;
             current = Build(id, text, mode, seed, chorus, d, vibe);
+            PushTrail();
             double stagger = Math.Min(current.Style.Stagger, 0.6 / Math.Max(1, current.Glyphs.Count));
             foreach (var g in current.Glyphs) g.Born = t + g.Index * stagger;
+        }
+
+        // cada frase nova manda as antigas pros lados e pro fundo do cenário (o meio fica livre pra personagem); a quarta some
+        readonly List<LineVis> trail = new List<LineVis>();
+        static readonly double[] TrailOp = { 1, 0.62, 0.42, 0.24, 0 }, TrailY = { 0.2, 0.36, 0.26, 0.16, 0.12 };
+        int trailLado = 1;
+        void PushTrail()
+        {
+            double a, b; current.Largura(out a, out b);
+            foreach (var lv in trail)
+            {
+                lv.Slot++;
+                int s = Math.Min(lv.Slot, 4);
+                if (lv.Slot == 1) { lv.Lado = trailLado; trailLado = -trailLado; }
+                double x0, x1; lv.Largura(out x0, out x1);
+                double larg = Math.Max(1, x1 - x0), q = Math.Max(1 + 0.4 * s, larg / (W * 0.26)), w = larg / q;      // frase comprida vai mais longe, pra caber no lado
+                bool cabeE = a > w + 50, cabeD = W - b > w + 50;
+                int lado = lv.Lado < 0 ? (cabeE || !cabeD ? -1 : 1) : (cabeD || !cabeE ? 1 : -1);
+                lv.BackTo = q - 1;
+                lv.SideTo = (lado < 0 ? 36 + w / 2 : W - 36 - w / 2) - (x0 + x1) / 2;
+                lv.UpTo = H / 2 - (H / 2 - lv.Cy) / q - TrailY[s] * H;
+                lv.FadeTo = TrailOp[s] * (cabeE || cabeD ? 1 : 0.5);
+            }
+        }
+        void UpdateTrail(double t, double dt, double d, double hic)
+        {
+            for (int i = trail.Count - 1; i >= 0; i--)
+            {
+                var lv = trail[i];
+                if (t - lv.TrailAt > 9) lv.FadeTo = 0;
+                if (!WorldLive(t) || !Trail3D) lv.FadeTo = 0;
+                double s = 1 - Math.Exp(-dt * 4);
+                lv.Fade += (lv.FadeTo - lv.Fade) * s; lv.Up += (lv.UpTo - lv.Up) * s; lv.Back += (lv.BackTo - lv.Back) * s; lv.Side += (lv.SideTo - lv.Side) * s;
+                if (lv.FadeTo <= 0 && lv.Fade < 0.02) { Remove(lv); trail.RemoveAt(i); continue; }
+                UpdateWorld(lv, t, dt, true);
+                Animate(lv, t, d, int.MaxValue, hic, false);
+            }
         }
 
         void Remove(LineVis lv) { foreach (var g in lv.Glyphs) Layer.Children.Remove(g.TB); }
@@ -1315,6 +1360,7 @@ namespace LB
                 UpdateWorld(lv, t, dt, true);
                 Animate(lv, t, d, 0, hic, true);
             }
+            UpdateTrail(t, dt, d, hic);
             UpdatePops(t);
             UpdatePreview();
 
@@ -1335,11 +1381,12 @@ namespace LB
 
         // ---------- letra presa no mundo 3D (igual o mod do Minecraft): a linha nasce num ponto à frente da câmera
         // e fica lá; virando a câmera ela fica pra trás, chegando perto ela cresce.
-        public bool World3D = true; public Cam3D Cam; public double WorldDist = 320;
+        public bool World3D = true, Trail3D = true; public Cam3D Cam; public double WorldDist = 320;
         public bool WorldLive(double t) { return World3D && Cam != null && Cam.Fresh(t); }
         void UpdateWorld(LineVis lv, double t, double dt, bool isExiting)
         {
-            double tx = lv.Cx, ty = lv.Cy, tk = 1, tr = 0, tv = 1;
+            double tx = lv.Cx, ty = lv.Cy, tk = 1, tr = 0, tv = 1, tw = 1;
+            bool volta = false;
             if (WorldLive(t))
             {
                 if (!lv.Anch && !isExiting)
@@ -1352,21 +1399,45 @@ namespace LB
                     lv.AY = Cam.Y + (Cam.F[1] + Cam.R[1] * a + Cam.Up[1] * b) * WorldDist;
                     lv.AZ = Cam.Z + (Cam.F[2] + Cam.R[2] * a + Cam.Up[2] * b) * WorldDist;
                     lv.D0 = WorldDist; lv.ARoll = Cam.Roll; lv.Anch = true; lv.AnchAt = t;
+                    double nx = lv.AX - Cam.X, ny = lv.AY - Cam.Y, nl = Math.Sqrt(nx * nx + ny * ny);
+                    if (nl > 1) { lv.DX = nx / nl; lv.DY = ny / nl; }      // pra onde a frase está virada (de frente pra quem a viu nascer)
                 }
                 if (lv.Anch)
                 {
                     double sx, sy, depth;
-                    Cam.Project(lv.AX, lv.AY, lv.AZ, W, H, out sx, out sy, out depth);
+                    double px = lv.AX, py = lv.AY, pz = lv.AZ;
+                    if (lv.TrailAt >= 0)
+                    {
+                        // rastro: vai pro fundo do cenário e sobe (Up e Side estão em pixels da tela)
+                        double emMundo = Cam.Ortho && Cam.OrthoW > 1 ? Cam.OrthoW / W : lv.D0 / ((W / 2) / Math.Tan(Cam.Fov * Math.PI / 360)) * (1 + lv.Back);
+                        px += lv.DX * lv.Back * lv.D0 - lv.DY * lv.Side * emMundo; py += lv.DY * lv.Back * lv.D0 + lv.DX * lv.Side * emMundo; pz += lv.Up * emMundo;
+                    }
+                    Cam.Project(px, py, pz, W, H, out sx, out sy, out depth);
+                    if (!Cam.Ortho && (lv.DX != 0 || lv.DY != 0))
+                    {
+                        // vista de lado, a frase fica mais estreita, como uma placa parada no cenário
+                        double ox = px - Cam.X, oy = py - Cam.Y, ol = Math.Sqrt(ox * ox + oy * oy);
+                        if (ol > 1) tw = Math.Max(0.22, Math.Abs((ox * lv.DX + oy * lv.DY) / ol));
+                    }
+                    // virou a câmera e perdeu a frase que está sendo cantada: depois de um instante ela renasce na frente
+                    if (!isExiting)
+                    {
+                        bool fora = depth < 25 || sx < -W * 0.08 || sx > W * 1.08 || sy < -H * 0.08 || sy > H * 1.08;
+                        lv.Fora = fora ? lv.Fora + dt : 0;
+                        if (lv.Fora > 1.1) { lv.Fora = 0; lv.Anch = false; lv.Sx = double.NaN; lv.Fade = 0; volta = true; }
+                        else lv.Fade += (1 - lv.Fade) * (1 - Math.Exp(-dt * 6));
+                    }
                     tx = sx; ty = sy; tr = -(Cam.Roll - lv.ARoll);
                     if (!Cam.Ortho) tk = Math.Max(0.3, Math.Min(2.6, lv.D0 / Math.Max(depth, 1)));
                     tv = Cam.Ortho ? 1 : U.Clamp((depth - 25) / 60);         // atrás da câmera: some
                 }
             }
-            else lv.Anch = false;      // sem câmera (menu, 2D, mod desligado): volta pro lugar normal e prende de novo depois
-            if (double.IsNaN(lv.Sx)) { lv.Sx = tx; lv.Sy = ty; lv.Sk = tk; lv.Sr = tr; lv.Vis = tv; return; }
+            else { lv.Anch = false; if (!isExiting) { lv.Fade = 1; lv.Fora = 0; } }      // sem câmera (menu, 2D, mod desligado): volta pro lugar normal e prende de novo depois
+            if (volta) return;         // no próximo quadro ela prende de novo, já na frente da câmera
+            if (double.IsNaN(lv.Sx)) { lv.Sw = tw; lv.Sx = tx; lv.Sy = ty; lv.Sk = tk; lv.Sr = tr; lv.Vis = tv; return; }
             // com a câmera ao vivo a câmera já vem filtrada: segue quase direto. Ao prender/soltar, desliza devagar.
             double sm = WorldLive(t) && lv.Anch && t - lv.AnchAt > 0.4 ? 1 - Math.Exp(-dt * 90) : 1 - Math.Exp(-dt * 14);
-            lv.Sx += (tx - lv.Sx) * sm; lv.Sy += (ty - lv.Sy) * sm; lv.Sk += (tk - lv.Sk) * sm; lv.Sr += (tr - lv.Sr) * sm; lv.Vis += (tv - lv.Vis) * sm;
+            lv.Sx += (tx - lv.Sx) * sm; lv.Sy += (ty - lv.Sy) * sm; lv.Sk += (tk - lv.Sk) * sm; lv.Sr += (tr - lv.Sr) * sm; lv.Vis += (tv - lv.Vis) * sm; lv.Sw += (tw - lv.Sw) * sm;
         }
 
         void Animate(LineVis lv, double t, double d, int cut, double hic, bool isExiting)
@@ -1480,14 +1551,14 @@ namespace LB
                 m.Scale(sc * gScale, sc * gScale);
                 m.Rotate(g.Angle + sway + da);
                 m.Translate(px, py);
-                if (!double.IsNaN(lv.Sx) && (lv.Sk != 1 || lv.Sr != 0 || lv.Sx != lv.Cx || lv.Sy != lv.Cy))
+                if (!double.IsNaN(lv.Sx) && (lv.Sk != 1 || lv.Sw != 1 || lv.Sr != 0 || lv.Sx != lv.Cx || lv.Sy != lv.Cy))
                 {
                     // a linha inteira vai junto com o ponto do mundo onde ela nasceu
-                    m.Translate(-lv.Cx, -lv.Cy); m.Scale(lv.Sk, lv.Sk); m.Rotate(lv.Sr); m.Translate(lv.Sx, lv.Sy);
+                    m.Translate(-lv.Cx, -lv.Cy); m.Scale(lv.Sk * lv.Sw, lv.Sk); m.Rotate(lv.Sr); m.Translate(lv.Sx, lv.Sy);
                     op *= lv.Vis;
                 }
                 g.MT.Matrix = m;
-                g.TB.Opacity = op;
+                g.TB.Opacity = op * lv.Fade;
             }
         }
 

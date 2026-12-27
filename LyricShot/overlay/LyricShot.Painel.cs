@@ -25,6 +25,7 @@ namespace LB
         public bool ResumoAuto { get; set; }
         public bool AvisoMusica { get; set; }
         public bool Mundo3D { get; set; }
+        public bool Rastro3D { get; set; }
         public double VolBGM { get; set; }
         public double VolVoz { get; set; }
         public double VolSE { get; set; }
@@ -37,7 +38,7 @@ namespace LB
         {
             HeadX = 0.5; HeadY = 0.40; Raio = 0.20; Modo = "Vivo"; Vibe = "Auto"; Preset = "auto"; Fonte = ""; Tamanho = 1.0;
             MixOn = false; VolJogo = 1.0; VolMusica = 1.0; Abaixar = false; NivelAbaixar = 0.35;
-            CamOn = true; CamForca = 1.0; CoresCapa = true; Apagao = true; ResumoAuto = true; AvisoMusica = true; Mundo3D = true; Distancia3D = 320; VolBGM = 1; VolVoz = 1; VolSE = 1; LetraLerda = false; Idioma = "auto";
+            CamOn = true; CamForca = 1.0; CoresCapa = true; Apagao = true; ResumoAuto = true; AvisoMusica = true; Mundo3D = true; Rastro3D = true; Distancia3D = 320; VolBGM = 1; VolVoz = 1; VolSE = 1; LetraLerda = false; Idioma = "auto";
         }
     }
 
@@ -580,7 +581,7 @@ namespace LB
             ov.ApplyLook();
             mix.Enabled = P.MixOn; mix.GameVol = P.VolJogo; mix.MusicVol = P.VolMusica; mix.Duck = P.Abaixar; mix.DuckLevel = P.NivelAbaixar;
             WriteSom();
-            ov.MicPref = P.KaraokeMic; ov.Stage.UseCover = P.CoresCapa; ov.Stage.World3D = P.Mundo3D; ov.Stage.WorldDist = P.Distancia3D;
+            ov.MicPref = P.KaraokeMic; ov.Stage.UseCover = P.CoresCapa; ov.Stage.World3D = P.Mundo3D; ov.Stage.Trail3D = P.Rastro3D; ov.Stage.WorldDist = P.Distancia3D;
             UpdatePreview();
             if (fire && Changed != null) Changed(this, EventArgs.Empty);
         }
@@ -595,7 +596,7 @@ namespace LB
                 if (page == "Fontes") { P.Preset = d.Preset; P.Fonte = d.Fonte; }
                 else if (page == "Letra") { P.Tamanho = d.Tamanho; P.Vibe = d.Vibe; P.Modo = d.Modo; P.LetraLerda = d.LetraLerda; P.Karaoke = d.Karaoke; P.KaraokeMic = d.KaraokeMic; }
                 else if (page == "Volume") { P.MixOn = true; P.VolJogo = 1; P.VolMusica = 1; P.Abaixar = false; P.NivelAbaixar = d.NivelAbaixar; P.VolBGM = 1; P.VolVoz = 1; P.VolSE = 1; }
-                else if (page == "Efeitos") { P.CamOn = d.CamOn; P.CamForca = d.CamForca; P.CoresCapa = d.CoresCapa; P.Apagao = d.Apagao; P.AvisoMusica = d.AvisoMusica; P.Mundo3D = d.Mundo3D; P.Distancia3D = d.Distancia3D; P.ResumoAuto = d.ResumoAuto; }
+                else if (page == "Efeitos") { P.CamOn = d.CamOn; P.CamForca = d.CamForca; P.CoresCapa = d.CoresCapa; P.Apagao = d.Apagao; P.AvisoMusica = d.AvisoMusica; P.Mundo3D = d.Mundo3D; P.Rastro3D = d.Rastro3D; P.Distancia3D = d.Distancia3D; P.ResumoAuto = d.ResumoAuto; }
                 else if (page == "Resumo") { P.ResumoAuto = d.ResumoAuto; }
             });
         }
@@ -954,8 +955,9 @@ namespace LB
 
             sp.Children.Add(H(L.T("LETRA NO MUNDO 3D", "LYRICS IN THE 3D WORLD")));
             sp.Children.Add(Check(L.T("A letra fica presa no cenário (virando a câmera, ela fica pra trás)", "Lyrics stick to the scenery (turn the camera and they stay behind)"), () => P.Mundo3D, v => P.Mundo3D = v));
+            sp.Children.Add(Check(L.T("As frases antigas ficam no ar e vão sumindo no fundo", "Past lines stay in the air and fade into the background"), () => P.Rastro3D, v => P.Rastro3D = v));
             sp.Children.Add(SliderRow(L.T("Distância", "Distance"), 150, 700, () => P.Distancia3D, v => P.Distancia3D = Math.Round(v), v => (v / 100).ToString("0.0", L.En ? CultureInfo.InvariantCulture : new CultureInfo("pt-BR")) + " m"));
-            sp.Children.Add(Note(L.T("Igual ao mod de letras do Minecraft: cada linha nasce no ar, na frente de onde a câmera está olhando, e fica parada ali no mundo. Vire a câmera e ela sai da tela; chegue perto e ela cresce. Só funciona com o jogo aberto (precisa do mod LyricShot).", "Like the Minecraft lyrics mods: each line appears in the air, in front of where the camera is looking, and stays there in the world. Turn the camera and it leaves the screen; get closer and it grows. Only works with the game open (needs the LyricShot mod).")));
+            sp.Children.Add(Note(L.T("Igual ao mod de letras do Minecraft: cada linha nasce no ar, na frente de onde a câmera está olhando, e fica parada ali no mundo. Vire a câmera e ela sai da tela (se você não voltar, ela renasce na sua frente); chegue perto e ela cresce. Só funciona com o jogo aberto (precisa do mod LyricShot).", "Like the Minecraft lyrics mods: each line appears in the air, in front of where the camera is looking, and stays there in the world. Turn the camera and it leaves the screen (if you don't look back, it reappears in front of you); get closer and it grows. Only works with the game open (needs the LyricShot mod).")));
             world3dInfo = new TextBlock { FontSize = 12.5, Foreground = Pink, Margin = new Thickness(0, 0, 0, 4) };
             sp.Children.Add(world3dInfo);
 

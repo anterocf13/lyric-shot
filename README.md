@@ -30,7 +30,7 @@ The more shots, the worse the lyrics get. Exactly as it should be.
 |---|---|
 | 🎤 **Synced lyrics** | Picks up the song playing on your PC and shows the lyrics on time, line by line. |
 | 🍺 **Gets drunk with her** | The character drinks, the lyrics feel it. They shake, swap letters, misspell and lose their balance. At **PUKEY** level there are even blackouts. |
-| 🌍 **Lyrics in the 3D world** | Each line appears in the air, stuck to the scenery. Turn the camera and it stays behind. Walk up to it and it grows. (Like those Minecraft lyrics mods.) |
+| 🌍 **Lyrics in the 3D world** | Each line appears in the air, stuck to the scenery. Turn the camera and it stays behind (don't look back and it reappears in front of you). Walk up to it and it grows. Past lines hang in the air and fade away at the sides. (Like those Minecraft lyrics mods.) |
 | 🎶 **Dances to the beat** | The mod listens to the song and picks the vibe by itself: chill, groovy, heavy or hyped. |
 | 🎙️ **Karaoke mode** | The current line gets big at the bottom and fills in with the rhythm, with the next one already showing and a countdown before the vocals come back. For singing along (badly, ideally). |
 | 🎤 **Sing with your mic** | Optional, in karaoke mode: what you sing on time glows, what you skip fades. Best with a headset. It only notices that there is a voice, it does not check the words. |

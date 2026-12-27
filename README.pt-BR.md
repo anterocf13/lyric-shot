@@ -30,7 +30,7 @@ Quanto mais shot, pior a letra fica. Do jeito que tem que ser.
 |---|---|
 | 🎤 **Letra sincronizada** | Pega a música que está tocando no seu PC e mostra a letra no tempo certo, linha por linha. |
 | 🍺 **Fica bêbada junto** | A personagem bebe, a letra sente. Treme, troca letra de lugar, escreve errado, perde o equilíbrio. No nível **PUKEY** vem até apagão. |
-| 🌍 **Letra no mundo 3D** | Cada frase nasce no ar, presa no cenário. Virou a câmera, ela ficou pra trás. Chegou perto, ela cresce. (Igual aqueles mods de letra do Minecraft.) |
+| 🌍 **Letra no mundo 3D** | Cada frase nasce no ar, presa no cenário. Virou a câmera, ela ficou pra trás (se você não voltar, ela reaparece na sua frente). Chegou perto, ela cresce. As frases antigas ficam no ar e vão sumindo dos lados. (Igual aqueles mods de letra do Minecraft.) |
 | 🎶 **Dança no ritmo** | O mod escuta a música e decide sozinho a vibe: calma, dançante, pesada ou agitada. |
 | 🎙️ **Modo karaokê** | A linha cantada fica grande embaixo e vai se pintando no ritmo, com a próxima já aparecendo e contagem antes da voz voltar. Pra cantar junto (mal, de preferência). |
 | 🎤 **Cante no microfone** | Opcional, no modo karaokê: o que você canta na hora certa brilha, o que deixa passar apaga. Melhor com headset. Ele só percebe que tem voz, não confere as palavras. |
