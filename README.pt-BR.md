@@ -72,12 +72,12 @@ O Lyric Shot **não se conecta à conta de nenhum app**. Ele lê o mesmo **contr
 |---|:---:|---|
 | **Spotify** (app do Windows) | ✅ | O melhor caso: nome e artista vêm certinhos, a letra quase sempre acha. Conta grátis também funciona. |
 | **YouTube Music** (navegador ou app instalado pelo navegador) | ✅ | Funciona muito bem. |
-| **YouTube** (vídeo no navegador) | ✅ | Funciona, mas título de vídeo vem bagunçado (`Artista - Música (Clipe Oficial) [4K]`). O mod limpa isso sozinho, mas título muito criativo pode errar. |
+| **YouTube** (vídeo no navegador) | ✅ | Funciona, mas título de vídeo vem bagunçado (`Artista - Música (Clipe Oficial) [4K]`). O mod limpa isso sozinho, ignora acento e acompanha a velocidade do vídeo (1,5x, 2x). Título muito criativo ainda pode errar. |
 | **Deezer, Apple Music, Amazon Music, Tidal, SoundCloud** | 🟡 | Devem funcionar (app ou navegador), porque mandam a música pro controle do Windows. Não foram testados a fundo. |
 | **Chrome, Edge, Brave, Firefox, Opera** | ✅ | Qualquer site de música que apareça no controle de mídia do Windows. |
 | **Players que não avisam o Windows** (VLC, foobar2000, Winamp sem plugin...) | ❌ | Se a música não aparece no quadradinho do Windows, o mod não tem como saber o que está tocando. Alguns têm plugin pra isso. |
 
-**Tocando dois ao mesmo tempo?** O mod pega o que está **tocando** (não o pausado). Se tiver dois tocando, ele fica com o primeiro que o Windows listar, então deixe só um.
+**Tocando dois ao mesmo tempo?** O mod pega o que está **tocando** (não o pausado). Se tiver dois tocando, ele continua no que já estava seguindo, e prefere app de música a uma aba do navegador.
 
 ---
 
@@ -245,12 +245,14 @@ GET https://lrclib.net/api/search?q=<artista música>
 - No máximo **9 requisições por música**. Para na primeira letra sincronizada válida.
 - Roda num `RunspacePool` em segundo plano, então a animação não trava esperando a internet.
 - Resultados marcados como `instrumental` são ignorados.
+- Cada requisição tem limite de 12 s. Se o site não responder, ele tenta de novo sozinho (até 3 vezes).
+- Se o player informar a duração atrasada ou mudar ela (comum no YouTube), ele procura de novo com a certa.
 
 #### 5. Validação (anti-letra-errada)
 
 A busca livre devolve qualquer coisa, então cada resultado passa por um filtro:
 
-- os nomes normalizados da música precisam conter um ao outro, e o menor precisa ter **pelo menos 50% do tamanho** do maior (`rock` não casa com `rockrockremixaovivo`);
+- os nomes normalizados da música (sem acento, espaço e pontuação) precisam conter um ao outro, e o menor precisa ter **pelo menos 50% do tamanho** do maior (`rock` não casa com `rockrockremixaovivo`);
 - se tem artista, os nomes do artista também precisam conter um ao outro;
 - **sem artista:** só aceita nome **exatamente igual** e **duração com até 3 s** de diferença (senão pegaria música homônima de outro artista).
 

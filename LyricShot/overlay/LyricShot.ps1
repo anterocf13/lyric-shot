@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  LYRIC SHOT 1.1 — overlay de letras para PUKEY GODDESS SHOT TRICK
+  LYRIC SHOT 1.2 — overlay de letras para PUKEY GODDESS SHOT TRICK
   -------------------------------------------------------------------
   - Lê a música do Spotify / YouTube Music / qualquer player do controle de mídia do Windows
   - Busca a letra sincronizada (LRCLIB) ou usa .lrc da pasta "letras"
@@ -138,21 +138,29 @@ function Get-AppName([string]$aumid) {
 function Get-NowPlaying {
     $sessions = @()
     foreach ($s in $MediaMgr.GetSessions()) { $sessions += $s }
-    $pick = $sessions | Where-Object { $_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' } | Select-Object -First 1
+    $tocando = @($sessions | Where-Object { $_.GetPlaybackInfo().PlaybackStatus -eq 'Playing' })
+    # dois tocando ao mesmo tempo: continua no que já estava seguindo; senão prefere app de música a uma aba qualquer
+    $pick = $tocando | Where-Object { $_.SourceAppUserModelId -eq $script:UltimoApp } | Select-Object -First 1
+    if (-not $pick) { $pick = $tocando | Where-Object { $_.SourceAppUserModelId -match 'spotify|deezer|tidal|applemusic|amazonmusic' } | Select-Object -First 1 }
+    if (-not $pick) { $pick = $tocando | Select-Object -First 1 }
     if (-not $pick) { $pick = $MediaMgr.GetCurrentSession() }
     if (-not $pick) { return $null }
+    $script:UltimoApp = $pick.SourceAppUserModelId
     $props   = Wait-Async ($pick.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
     $tl      = $pick.GetTimelineProperties()
-    $playing = $pick.GetPlaybackInfo().PlaybackStatus -eq 'Playing'
+    $info    = $pick.GetPlaybackInfo()
+    $playing = $info.PlaybackStatus -eq 'Playing'
+    # vídeo em 1,5x / 2x (YouTube): a letra anda na mesma velocidade
+    $vel     = if ($info.PlaybackRate) { [math]::Max([double]0.25, [math]::Min([double]4, [double]$info.PlaybackRate)) } else { 1.0 }
     $pos     = $tl.Position.TotalSeconds
     $updated = $tl.LastUpdatedTime.UtcDateTime
     if ($playing -and $updated.Year -gt 2000) {
         $delta = ([DateTime]::UtcNow - $updated).TotalSeconds
-        if ($delta -gt 0 -and $delta -lt 3600) { $pos += $delta }
+        if ($delta -gt 0 -and $delta -lt 3600) { $pos += $delta * $vel }
     }
     if (-not $props.Title) { return $null }
     @{ App = Get-AppName $pick.SourceAppUserModelId; Artist = [string]$props.Artist; Title = [string]$props.Title
-       Duration = $tl.EndTime.TotalSeconds; Position = $pos; Playing = $playing }
+       Duration = $tl.EndTime.TotalSeconds; Position = $pos; Playing = $playing; Vel = $vel }
 }
 
 # capa do álbum: busca pelo nome da música na pesquisa pública do iTunes (serve pra Spotify e YouTube Music)
@@ -162,7 +170,7 @@ $CoverScript = {
     foreach ($c in $Cands) {
         $wc = New-Object Net.WebClient
         $wc.Encoding = [Text.Encoding]::UTF8
-        $wc.Headers.Add('User-Agent', 'LyricShot/1.1 (overlay de letras)')
+        $wc.Headers.Add('User-Agent', 'LyricShot/1.2 (overlay de letras)')
         try {
             $q = ("$($c[0]) $($c[1])").Trim()
             $r = $wc.DownloadString('https://itunes.apple.com/search?media=music&entity=song&limit=1&term=' + [uri]::EscapeDataString($q)) | ConvertFrom-Json
@@ -181,17 +189,23 @@ function Get-CoverPalette([byte[]]$bytes) {
 # Títulos de vídeo do YouTube vêm sujos: "Artista - Música (Clipe Oficial) [4K] | Canal". Aqui vira uma lista
 # de tentativas (artista, música), da mais provável pra menos provável.
 $JunkWords = 'official|oficial|video|vídeo|videoclipe|clipe|clip|lyric|lyrics|letra|legendad|tradu|audio|áudio|visuali[sz]er|\bhd\b|\b4k\b|\b8k\b|\bmv\b|\bm/v\b|remaster|color coded|sub español|subtitulad|performance video|music video|dance video|1 hour|1 hora|\bloop\b|ao vivo|live|acústic|acoustic|sped up|slowed|reverb|nightcore|8d audio|prod\.|explicit|clean version'
+$SobraFrases = 'official\s+(music\s+|lyrics?\s+|hd\s+)?(video|audio|visuali[sz]er)|lyrics?\s+video|v[ií]deo\s*clipe(\s+oficial)?|v[ií]deo\s+oficial|clipe\s+oficial|[áa]udio\s+oficial'
 function Get-CleanTitle([string]$s, [switch]$AllBrackets) {
     if (-not $s) { return '' }
     $s = [regex]::Replace($s, '[←-⯿☀-➿]|[\uD800-\uDBFF][\uDC00-\uDFFF]|️', '')   # emojis e símbolos
     $s = $s -replace '#\S+', ''                                       # hashtags
     $s = ($s -split '\s+[|｜]\s+')[0]                                  # "Música | Canal"
+    $s = $s -replace '\s+(//|•|·)\s+', ' - '                          # "Artista // Música"
     $prev = ''
     while ($prev -ne $s) {                                            # tira (Clipe Oficial) [4K] etc., até não sobrar
         $prev = $s
         if ($AllBrackets) { $s = $s -replace '\s*[\(\[\{【][^\)\]\}】]*[\)\]\}】]', '' }
         else { $s = [regex]::Replace($s, "\s*[\(\[\{【][^\)\]\}】]*($JunkWords)[^\)\]\}】]*[\)\]\}】]", '', 'IgnoreCase') }
     }
+    # sobras sem parênteses: "Música - Vídeo Oficial do DVD", "Música LETRA", "Música Lyrics", "Música Clipe Oficial".
+    # Só frases que nunca são nome de música ("Video Games" e "Official Girl" ficam inteiras)
+    $s = [regex]::Replace($s, "\s+[-–—]\s+($SobraFrases|com letra|legendad[oa]|dvd)\b.*$", '', 'IgnoreCase')
+    $s = [regex]::Replace($s, "(?<=\S)\s+($SobraFrases|(com|with|e)\s+(letra|lyrics?)|letra|lyrics?|legendad[oa]|tradu[çc][ãa]o)(\s+(hd|hq|4k))?\s*$", '', 'IgnoreCase')
     $s = [regex]::Replace($s, '\s+(ft\.?|feat\.?|featuring|part\.?|participação( especial)?)\s+.+$', '', 'IgnoreCase')   # "ft. Fulano" no fim
     $s = $s -replace '[“”"]', '' -replace '\s{2,}', ' '
     return $s.Trim(" -–—:,.'".ToCharArray())
@@ -202,7 +216,7 @@ function Get-CleanArtist([string]$a) {
     $a = [regex]::Replace($a, '\s*(,|\bft\.?|\bfeat\.?|\bfeaturing)\s+.+$', '', 'IgnoreCase')    # só o artista principal (duplas tipo "Jorge & Mateus" ficam inteiras)
     return $a.Trim()
 }
-function Get-SearchCandidates([string]$artist, [string]$title) {
+function Get-SearchCandidates([string]$artist, [string]$title, [string]$App = '') {
     $list = New-Object System.Collections.Generic.List[object]
     $seen = @{}
     $add = { param($a, $t) $a = Get-CleanArtist $a; if (-not $t) { return }; $k = ("$a|$t").ToLowerInvariant(); if (-not $seen.ContainsKey($k)) { $seen[$k] = 1; $list.Add(@($a, $t)) } }
@@ -219,7 +233,7 @@ function Get-SearchCandidates([string]$artist, [string]$title) {
     if ($split) {
         $sa = Get-CleanArtist $split[0]; $st = Get-CleanTitle $split[1]; $st0 = Get-CleanTitle $split[1] -AllBrackets
         $na = ($art.ToLowerInvariant() -replace '[^\p{L}\p{N}]+', ''); $nl = ($sa.ToLowerInvariant() -replace '[^\p{L}\p{N}]+', '')
-        $sufixo = $split[1] -match "^($JunkWords|remix|edit|version|versão|mix|bonus|demo|radio)"   # "Música - Ao Vivo" / "Música - Remastered 2011"
+        $sufixo = -not ($na -and $na -eq $nl) -and $split[1] -match "^($JunkWords|remix|edit|version|versão|mix|bonus|demo|radio)"   # "Música - Ao Vivo" / "Música - Remastered 2011"
         $canal  = -not $art -or $artist -match 'VEVO$|-\s*T[oó]pic' -or ($na -and $nl -and ($na.Contains($nl) -or $nl.Contains($na)))
         if ($sufixo) {
             # Spotify: "Música - Ao Vivo" → a música é o lado esquerdo
@@ -227,6 +241,9 @@ function Get-SearchCandidates([string]$artist, [string]$title) {
         } elseif ($canal) {
             # YouTube: "Artista - Música (Clipe Oficial)" num canal do próprio artista
             & $add $sa $st; & $add $sa $st0; & $add $art $st
+        } elseif ($App -eq 'Navegador') {
+            # vídeo num canal que não é do artista ("Letras BR"): o título é que manda; o nome do canal fica por último
+            & $add $sa $st; & $add $sa $st0; & $add (Get-CleanArtist $split[1]) (Get-CleanTitle $split[0]); & $add $art $tt
         } else {
             # Spotify/YouTube Music: o artista já vem certo; o " - " é parte do nome da música
             & $add $art $tt; & $add $art $tt0; & $add $sa $st; & $add $sa $st0
@@ -243,12 +260,16 @@ $FetchScript = {
     param($Cands, [double]$Duration)
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     function Get-Json([string]$url) {
-        $wc = New-Object Net.WebClient
-        $wc.Encoding = [Text.Encoding]::UTF8
-        $wc.Headers.Add('User-Agent', 'LyricShot/1.1 (overlay de letras)')
-        try { $wc.DownloadString($url) | ConvertFrom-Json } finally { $wc.Dispose() }
+        # com limite de tempo: o WebClient espera até 100 s calado, e a música acaba antes de a letra chegar
+        $rq = [Net.HttpWebRequest]::Create($url)
+        $rq.UserAgent = 'LyricShot/1.2 (overlay de letras)'; $rq.Timeout = 12000; $rq.ReadWriteTimeout = 12000
+        $rs = $rq.GetResponse()
+        try { $rd = New-Object IO.StreamReader($rs.GetResponseStream(), [Text.Encoding]::UTF8); $rd.ReadToEnd() | ConvertFrom-Json } finally { $rs.Close() }
     }
-    function N([string]$s) { if (-not $s) { return '' }; ($s.ToLowerInvariant() -replace '[^\p{L}\p{N}]+', '') }
+    # compara sem acento, espaço e pontuação: "Legiao" = "Legião"
+    function N([string]$s) { if (-not $s) { return '' }; (($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}+', '').ToLowerInvariant() -replace '[^\p{L}\p{N}]+', '') }
+    # achou uma versão com a duração da que está tocando? (senão vale procurar mais um pouco)
+    function Serve($l) { foreach ($r in $l) { if ($Duration -le 0 -or [math]::Abs([double]$r.duration - $Duration) -le 6) { return $true } }; return $false }
     # o resultado tem que ser a mesma música (a busca livre às vezes devolve qualquer coisa)
     function Confere($r, $c) {
         $a = N $r.trackName; $b = N $c[1]
@@ -264,9 +285,9 @@ $FetchScript = {
         return $true
     }
     $sync = New-Object System.Collections.Generic.List[object]; $plain = New-Object System.Collections.Generic.List[object]
-    $n = 0
+    $n = 0; $falhas = 0
     foreach ($c in $Cands) {
-        if ($n -ge 9) { break }
+        if ($n -ge 9 -or ($sync.Count -gt 0 -and $n -ge 4)) { break }
         $urls = @()
         $u = 'https://lrclib.net/api/search?track_name=' + [uri]::EscapeDataString($c[1])
         if ($c[0]) { $u += '&artist_name=' + [uri]::EscapeDataString($c[0]) }
@@ -281,10 +302,10 @@ $FetchScript = {
                     if (-not (Confere $r $c)) { continue }
                     if ($r.syncedLyrics) { $sync.Add($r) } elseif ($r.plainLyrics) { $plain.Add($r) }
                 }
-            } catch {}
-            if ($sync.Count -gt 0) { break }
+            } catch { $falhas++ }
+            if (Serve $sync) { break }
         }
-        if ($sync.Count -gt 0) { break }
+        if ((Serve $sync) -or $falhas -ge 3) { break }
     }
     $pickBest = {
         param($l)
@@ -294,10 +315,11 @@ $FetchScript = {
     }
     if ($sync.Count -gt 0) { $b = & $pickBest $sync; return @{ Kind = 'sync'; Text = [string]$b.syncedLyrics; Name = "$($b.artistName) - $($b.trackName)"; Dur = [double]$b.duration } }
     if ($plain.Count -gt 0) { $b = & $pickBest $plain; return @{ Kind = 'plain'; Text = [string]$b.plainLyrics; Name = "$($b.artistName) - $($b.trackName)"; Dur = [double]$b.duration } }
+    if ($falhas -gt 0) { return @{ Kind = 'erro' } }     # não é "sem letra": a internet ou o site falhou, dá pra tentar de novo
     return $null
 }
 
-function Get-Normalized([string]$s) { ($s.ToLowerInvariant() -replace '[^\p{L}\p{N}]+', '') }
+function Get-Normalized([string]$s) { (($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}+', '').ToLowerInvariant() -replace '[^\p{L}\p{N}]+', '') }
 
 function Find-LocalLrc($np) {
     if (-not (Test-Path $Config.PastaLetras)) { return $null }
@@ -403,12 +425,12 @@ if ($Teste) {
     $np = Get-NowPlaying
     if (-not $np) { Write-Host 'Nada tocando no controle de mídia do Windows.'; return }
     Write-Host ("Tocando agora: {0} - {1}  [{2}]  {3:n1}s / {4:n1}s  ({5})" -f $np.Artist, $np.Title, $np.App, $np.Position, $np.Duration, $(if ($np.Playing) { 'tocando' } else { 'pausado' }))
-    $pal = Get-CoverPalette (& $CoverScript (Get-SearchCandidates $np.Artist $np.Title))
+    $pal = Get-CoverPalette (& $CoverScript (Get-SearchCandidates $np.Artist $np.Title $np.App))
     Write-Host ("Cores da capa: {0}" -f $(if ($pal) { ($pal | ForEach-Object { $_.ToString() }) -join '  ' } else { '(sem capa colorida / não achou)' }))
     $lrc = Find-LocalLrc $np
     if ($lrc) { $lyr = ConvertFrom-Lrc $lrc; Write-Host 'Letra local (.lrc)' }
     else {
-        $cands = Get-SearchCandidates $np.Artist $np.Title
+        $cands = Get-SearchCandidates $np.Artist $np.Title $np.App
         Write-Host ("Buscando como: {0}" -f (($cands | ForEach-Object { "[$($_[0])] $($_[1])" }) -join '  ·  '))
         $r = & $FetchScript $cands $np.Duration
         if (-not $r) { Write-Host 'Sem letra para essa música.'; return }
@@ -449,7 +471,7 @@ $S = @{
     Bebedeira = [math]::Max([double]0, [math]::Min([double]1, $(if ($Bebedeira -gt 1) { $Bebedeira / 100 } else { $Bebedeira })))
     EffD = 0.0; Offset = 0.0; Hidden = $false; DoJogo = $false; JogoVisto = $false; JogoUltimo = -1.0
     Track = $null; TrackKey = ''; TrackSeed = 0; Lyrics = $null; Status = (Tr 'nenhuma música tocando' 'no song playing'); Fetch = $null
-    LocalPos = 0.0; Playing = $false
+    LocalPos = 0.0; Playing = $false; Vel = 1.0; FetchDur = 0.0; Refeitas = 0; DurVista = 0.0; Falhas = 0; TentarEm = [DateTime]::MaxValue
     LastPoll = [DateTime]::MinValue; LastFrame = [DateTime]::UtcNow; LastTop = [DateTime]::UtcNow; LastGameCheck = [DateTime]::UtcNow
     GameMissing = 0; Keys = @{}; LastError = ''
     LastId = [int]::MinValue; CurMode = 0; VerseMode = 0; ChorusMode = 0; ModeLeft = 0; WasChorus = $false; LastSig = ''; LastPreview = $null
@@ -510,8 +532,8 @@ function Test-Combo([int]$vk) {
 function Start-LyricsFetch($np) {
     if ($S.Fetch) { try { $S.Fetch.PS.Stop(); $S.Fetch.PS.Dispose() } catch {} }
     $ps = [powershell]::Create(); $ps.RunspacePool = $Pool
-    $null = $ps.AddScript($FetchScript).AddArgument((Get-SearchCandidates $np.Artist $np.Title)).AddArgument([double]$np.Duration)
-    $S.Fetch = @{ PS = $ps; Handle = $ps.BeginInvoke(); Key = $S.TrackKey }
+    $null = $ps.AddScript($FetchScript).AddArgument((Get-SearchCandidates $np.Artist $np.Title $np.App)).AddArgument([double]$np.Duration)
+    $S.Fetch = @{ PS = $ps; Handle = $ps.BeginInvoke(); Key = $S.TrackKey }; $S.FetchDur = [double]$np.Duration; $S.TentarEm = [DateTime]::MaxValue
 }
 
 function Receive-Lyrics {
@@ -532,6 +554,12 @@ function Receive-Lyrics {
         $audio.LyricRate = Get-LyricRate $S.Lyrics
         $hud.Toast((Tr 'letra sem sincronia  ·  tempo estimado (Ctrl+Alt+ , . ajusta)' 'lyrics not synced  ·  estimated timing (Ctrl+Alt+ , . adjusts)'), 3, $false)
         Write-Log "letra: $($result.Name) (sem tempo, estimada)"
+    } elseif ($S.Lyrics) {
+        return      # era só uma segunda busca e ela não achou nada melhor: fica com a letra que já tinha
+    } elseif ($result -and $result.Kind -eq 'erro' -and $S.Falhas -lt 3) {
+        $S.Falhas++; $S.TentarEm = [DateTime]::UtcNow.AddSeconds(6 * $S.Falhas)
+        $S.Status = (Tr 'site de letras não respondeu, tentando de novo...' 'lyrics site did not answer, trying again...')
+        Write-Log "busca falhou (tentativa $($S.Falhas)): $($S.TrackKey)"
     } else {
         $S.Lyrics = $null; $S.Status = (Tr 'sem letra pra essa música' 'no lyrics for this song'); $hud.Toast($S.Status, 2.2, $false)
         if ($S.Track) { Write-Log "sem letra: $($S.Track.Artist) | $($S.Track.Title)" }
@@ -561,8 +589,16 @@ function Update-Media {
         $audio.LyricRate = 0
         if ($local) { $S.Lyrics = ConvertFrom-Lrc $local; $S.Status = (Tr 'letra local' 'local lyrics'); $audio.LyricRate = Get-LyricRate $S.Lyrics }
         else { $S.Status = (Tr 'procurando letra...' 'looking for lyrics...'); Start-LyricsFetch $np }
+        $S.LetraLocal = [bool]$local; $S.Refeitas = 0; $S.DurVista = 0.0; $S.Falhas = 0
+    } elseif (-not $S.LetraLocal) {
+        # o navegador às vezes informa a duração atrasada (ou a de um anúncio): se ela mudou e firmou, procura de novo
+        $mudou = $np.Duration -gt 0 -and [math]::Abs($np.Duration - $S.FetchDur) -gt 4
+        $firme = [math]::Abs($np.Duration - $S.DurVista) -lt 0.5
+        $S.DurVista = [double]$np.Duration
+        if ($mudou -and $firme -and $S.Refeitas -lt 2 -and -not $S.Fetch) { $S.Refeitas++; Start-LyricsFetch $np }
+        elseif ([DateTime]::UtcNow -ge $S.TentarEm -and -not $S.Fetch) { Start-LyricsFetch $np }
     }
-    $S.Track = $np; $S.Playing = $np.Playing
+    $S.Track = $np; $S.Playing = $np.Playing; $S.Vel = [double]$np.Vel
     # o relógio local anda sozinho entre as leituras; se escorregou do player, corrige
     $dif = $np.Position - $S.LocalPos
     if ([math]::Abs($dif) -gt 0.35) { $S.LocalPos = $np.Position } elseif ($np.Playing) { $S.LocalPos += $dif * 0.5 }
@@ -571,7 +607,7 @@ function Update-Media {
 function Start-CoverFetch($np) {
     if ($S.Cover) { try { $S.Cover.PS.Stop(); $S.Cover.PS.Dispose() } catch {} }
     $ps = [powershell]::Create(); $ps.RunspacePool = $Pool
-    $null = $ps.AddScript($CoverScript).AddArgument((Get-SearchCandidates $np.Artist $np.Title))
+    $null = $ps.AddScript($CoverScript).AddArgument((Get-SearchCandidates $np.Artist $np.Title $np.App))
     $S.Cover = @{ PS = $ps; Handle = $ps.BeginInvoke(); Key = $S.TrackKey }
 }
 
@@ -730,7 +766,7 @@ $timer.add_Tick({
         }
         else {
             if (($now - $S.LastPoll).TotalSeconds -ge 0.7) { $S.LastPoll = $now; Update-Media }
-            if ($S.Playing) { $S.LocalPos += $dt }
+            if ($S.Playing) { $S.LocalPos += $dt * $S.Vel }
             Receive-Lyrics
             Receive-Cover
         }
@@ -881,7 +917,7 @@ $win.add_Closed({
     $win.Dispatcher.InvokeShutdown()
 })
 
-Write-Log "LYRIC SHOT 1.1 iniciado (idioma $(if ([LB.L]::En) { 'en' } else { 'pt' }), posição $($Ajustes.Modo), vibe $($Ajustes.Vibe)$(if ($ComJogo) { ', aberto pelo jogo' })$(if ($Demo) { ', demo' }))"
+Write-Log "LYRIC SHOT 1.2 iniciado (idioma $(if ([LB.L]::En) { 'en' } else { 'pt' }), posição $($Ajustes.Modo), vibe $($Ajustes.Vibe)$(if ($ComJogo) { ', aberto pelo jogo' })$(if ($Demo) { ', demo' }))"
 Write-Host '  Ctrl+Alt+A (ou F8 no jogo) abre o painel.  Ctrl+Alt+Q sai.'
 $hud.Toast((Tr 'MOD LYRIC SHOT ATIVADO' 'LYRIC SHOT MOD ON'), 3.2, $true)
 $hud.Toast((Tr 'F8  ou  Ctrl+Alt+A  =  painel do Lyric Shot' 'F8  or  Ctrl+Alt+A  =  Lyric Shot panel'), 2.4, $false)

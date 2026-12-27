@@ -74,12 +74,12 @@ Lyric Shot **doesn't connect to any app account**. It reads the same **Windows m
 |---|:---:|---|
 | **Spotify** (Windows app) | ✅ | The best case: title and artist come in clean, lyrics are almost always found. Free accounts work too. |
 | **YouTube Music** (browser or app installed from the browser) | ✅ | Works really well. |
-| **YouTube** (video in the browser) | ✅ | Works, but video titles are messy (`Artist - Song (Official Video) [4K]`). The mod cleans that up by itself, but very creative titles can miss. |
+| **YouTube** (video in the browser) | ✅ | Works, but video titles are messy (`Artist - Song (Official Video) [4K]`). The mod cleans that up by itself, ignores accents and follows the video speed (1.5x, 2x). Very creative titles can still miss. |
 | **Deezer, Apple Music, Amazon Music, Tidal, SoundCloud** | 🟡 | Should work (app or browser), since they send the song to the Windows media controls. Not tested in depth. |
 | **Chrome, Edge, Brave, Firefox, Opera** | ✅ | Any music site that shows up in the Windows media controls. |
 | **Players that don't report to Windows** (VLC, foobar2000, Winamp without a plugin...) | ❌ | If the song doesn't show up in the Windows box, the mod has no way of knowing what's playing. Some have a plugin for that. |
 
-**Two playing at once?** The mod takes the one that is **playing** (not paused). If two are playing, it sticks with the first one Windows lists, so keep just one.
+**Two playing at once?** The mod takes the one that is **playing** (not paused). If two are playing, it stays with the one it was already following, and prefers a music app over a browser tab.
 
 ---
 
@@ -247,12 +247,14 @@ GET https://lrclib.net/api/search?q=<artist song>
 - At most **9 requests per song**. It stops at the first valid synced lyrics.
 - Runs in a background `RunspacePool`, so the animation never freezes waiting for the internet.
 - Results flagged `instrumental` are skipped.
+- Each request has a 12 s limit. If the site doesn't answer, it tries again by itself (up to 3 times).
+- If the player reports the duration late or changes it (common on YouTube), it searches again with the right one.
 
 #### 5. Validation (anti-wrong-lyrics)
 
 Free-text search returns anything, so every result goes through a filter:
 
-- the normalized song names must contain each other, and the shorter one must be **at least 50% of the length** of the longer (`rock` doesn't match `rockrockremixlive`);
+- the normalized song names (no accents, spaces or punctuation) must contain each other, and the shorter one must be **at least 50% of the length** of the longer (`rock` doesn't match `rockrockremixlive`);
 - if there's an artist, the artist names must also contain each other;
 - **no artist:** only accepts an **exactly equal** name and a **duration within 3 s** (otherwise it would grab a same-named song by another artist).
 
