@@ -30,6 +30,7 @@ namespace LB
         public double VolSE { get; set; }
         public bool LetraLerda { get; set; }
         public bool Karaoke { get; set; }
+        public bool KaraokeMic { get; set; }   // desligado até a pessoa ligar
         public double Distancia3D { get; set; }
         public string Idioma { get; set; }   // "auto" (segue o Windows), "pt" ou "en"
         public Prefs()
@@ -456,7 +457,7 @@ namespace LB
         void BuildUI()
         {
             pages.Clear(); tabs.Clear(); refreshers.Clear(); cards.Clear();
-            gameBar = null; musicBar = null; somInfo = null; world3dInfo = null;
+            gameBar = null; musicBar = null; somInfo = null; world3dInfo = null; micInfo = null;
             Win.Title = L.T("Painel do Lyric Shot", "Lyric Shot panel");
             var grid = new Grid();
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(64) });
@@ -579,7 +580,7 @@ namespace LB
             ov.ApplyLook();
             mix.Enabled = P.MixOn; mix.GameVol = P.VolJogo; mix.MusicVol = P.VolMusica; mix.Duck = P.Abaixar; mix.DuckLevel = P.NivelAbaixar;
             WriteSom();
-            ov.Stage.UseCover = P.CoresCapa; ov.Stage.World3D = P.Mundo3D; ov.Stage.WorldDist = P.Distancia3D;
+            ov.MicPref = P.KaraokeMic; ov.Stage.UseCover = P.CoresCapa; ov.Stage.World3D = P.Mundo3D; ov.Stage.WorldDist = P.Distancia3D;
             UpdatePreview();
             if (fire && Changed != null) Changed(this, EventArgs.Empty);
         }
@@ -592,7 +593,7 @@ namespace LB
             Set(() =>
             {
                 if (page == "Fontes") { P.Preset = d.Preset; P.Fonte = d.Fonte; }
-                else if (page == "Letra") { P.Tamanho = d.Tamanho; P.Vibe = d.Vibe; P.Modo = d.Modo; P.LetraLerda = d.LetraLerda; P.Karaoke = d.Karaoke; }
+                else if (page == "Letra") { P.Tamanho = d.Tamanho; P.Vibe = d.Vibe; P.Modo = d.Modo; P.LetraLerda = d.LetraLerda; P.Karaoke = d.Karaoke; P.KaraokeMic = d.KaraokeMic; }
                 else if (page == "Volume") { P.MixOn = true; P.VolJogo = 1; P.VolMusica = 1; P.Abaixar = false; P.NivelAbaixar = d.NivelAbaixar; P.VolBGM = 1; P.VolVoz = 1; P.VolSE = 1; }
                 else if (page == "Efeitos") { P.CamOn = d.CamOn; P.CamForca = d.CamForca; P.CoresCapa = d.CoresCapa; P.Apagao = d.Apagao; P.AvisoMusica = d.AvisoMusica; P.Mundo3D = d.Mundo3D; P.Distancia3D = d.Distancia3D; P.ResumoAuto = d.ResumoAuto; }
                 else if (page == "Resumo") { P.ResumoAuto = d.ResumoAuto; }
@@ -839,6 +840,10 @@ namespace LB
 
             sp.Children.Add(H(L.T("MODO KARAOKÊ", "KARAOKE MODE")));
             sp.Children.Add(Check(L.T("Modo karaokê: letra embaixo, pintando no ritmo, pra cantar junto", "Karaoke mode: lyrics at the bottom, filling in with the rhythm, to sing along"), () => P.Karaoke, v => P.Karaoke = v));
+            sp.Children.Add(Check(L.T("Microfone: o que você canta na hora certa brilha", "Microphone: what you sing on time glows"), () => P.KaraokeMic, v => P.KaraokeMic = v));
+            sp.Children.Add(Note(L.T("Melhor com headset. Ele só percebe se tem voz, não confere as palavras. Nada é gravado nem enviado, e o microfone só abre com o karaokê na tela.", "Best with a headset. It only notices that there is a voice, it does not check the words. Nothing is recorded or sent, and the microphone only opens while karaoke is on screen.")));
+            micInfo = new TextBlock { FontSize = 12.5, Foreground = Pink, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap };
+            sp.Children.Add(micInfo);
             sp.Children.Add(Note(L.T("A linha que está sendo cantada fica grande e vai se pintando com a cor da fonte escolhida; a próxima aparece logo abaixo e, antes de a voz voltar, três bolinhas contam o tempo. A letra não embaralha, mesmo bêbada (só balança um pouco). Ctrl+Alt+K liga e desliga a qualquer hora.", "The line being sung gets big and fills in with the chosen font color; the next one shows right below and, before the vocals come back, three dots count you in. The lyrics do not scramble, even when drunk (they only sway a little). Ctrl+Alt+K toggles it anytime.")));
 
             sp.Children.Add(H(L.T("POSIÇÃO NA TELA", "POSITION ON SCREEN")));
@@ -941,7 +946,7 @@ namespace LB
         }
 
         // ---------- aba EFEITOS
-        TextBlock world3dInfo; StackPanel swatches; TextBlock coverInfo;
+        TextBlock micInfo; TextBlock world3dInfo; StackPanel swatches; TextBlock coverInfo;
         FrameworkElement BuildEfeitos()
         {
             var sp = new StackPanel();
@@ -1015,6 +1020,16 @@ namespace LB
             {
                 string ss = ""; try { if (System.IO.File.Exists(SomStatusFile) && (DateTime.Now - System.IO.File.GetLastWriteTime(SomStatusFile)).TotalSeconds < 30) ss = System.IO.File.ReadAllText(SomStatusFile).Trim(); } catch { }
                 somInfo.Text = ss.Length > 0 ? L.T("som do jogo: ", "game sound: ") + ss : L.T("som do jogo: esperando o jogo abrir (precisa do mod LyricShot)", "game sound: waiting for the game to open (needs the LyricShot mod)");
+            }
+            if (micInfo != null)
+            {
+                string er = ov.Mic.Erro;
+                micInfo.Text = !P.KaraokeMic ? "" : !P.Karaoke ? L.T("ligue o modo karaokê pra usar", "turn on karaoke mode to use it")
+                    : er == "bloqueado" ? L.T("o Windows bloqueou o microfone: Configurações > Privacidade > Microfone", "Windows blocked the microphone: Settings > Privacy > Microphone")
+                    : er == "sem microfone" ? L.T("nenhum microfone encontrado", "no microphone found")
+                    : er.Length > 0 ? L.T("erro no microfone: ", "microphone error: ") + er
+                    : !ov.Mic.Ligado ? L.T("esperando uma música tocar", "waiting for a song to play")
+                    : ov.Mic.Mudo ? L.T("o microfone está mudo: veja o botão nele ou no headset", "the microphone is muted: check the button on it or on the headset") : ov.Mic.Voz ? L.T("ouvindo você cantar!", "hearing you sing!") : L.T("microfone ligado, pode cantar", "microphone on, go ahead and sing");
             }
             if (world3dInfo != null)
             {

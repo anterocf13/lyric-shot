@@ -33,6 +33,7 @@ Quanto mais shot, pior a letra fica. Do jeito que tem que ser.
 | 🌍 **Letra no mundo 3D** | Cada frase nasce no ar, presa no cenário. Virou a câmera, ela ficou pra trás. Chegou perto, ela cresce. (Igual aqueles mods de letra do Minecraft.) |
 | 🎶 **Dança no ritmo** | O mod escuta a música e decide sozinho a vibe: calma, dançante, pesada ou agitada. |
 | 🎙️ **Modo karaokê** | A linha cantada fica grande embaixo e vai se pintando no ritmo, com a próxima já aparecendo e contagem antes da voz voltar. Pra cantar junto (mal, de preferência). |
+| 🎤 **Cante no microfone** | Opcional, no modo karaokê: o que você canta na hora certa brilha, o que deixa passar apaga. Melhor com headset. Ele só percebe que tem voz, não confere as palavras. |
 | 🎨 **Cores da capa do álbum** | A letra pega as cores da capa da música que está tocando. |
 | 🔊 **Mixer de volume** | Música do jogo, voz da personagem, efeitos e a sua playlist, cada um no seu controle. Dá até pra abaixar o jogo sozinho enquanto a sua música toca. |
 | 🌐 **Português e inglês** | O painel, os avisos da tela e o cartão do resumo vêm em português ou inglês. Troca no topo do painel (**Auto** segue o idioma do Windows). |
@@ -143,6 +144,7 @@ Dois cliques em **`Desinstalar.bat`**. Ele tira o mod e pergunta se você quer t
 - **Não tem login, conta, nem telemetria.** O mod não coleta nada sobre você.
 - Ele só fala com: o **LRCLIB** (manda o nome da música e do artista pra achar a letra), a **busca do iTunes** (mesma coisa, pra achar a capa) e, no instalador, o **GitHub do UE4SS**.
 - O som do PC é analisado na hora, na memória, só pra achar o ritmo. Nada é gravado nem enviado.
+- O **microfone** vem desligado. Se você ligar, ele só abre com o karaokê na tela, e o som é medido na memória e jogado fora: nada é gravado nem enviado.
 - Seus ajustes ficam em `%LOCALAPPDATA%\LyricShot`. O resumo da noitada fica em `Imagens\Lyric Shot` (e dá pra desligar).
 
 ---

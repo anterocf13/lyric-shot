@@ -33,6 +33,7 @@ The more shots, the worse the lyrics get. Exactly as it should be.
 | 🌍 **Lyrics in the 3D world** | Each line appears in the air, stuck to the scenery. Turn the camera and it stays behind. Walk up to it and it grows. (Like those Minecraft lyrics mods.) |
 | 🎶 **Dances to the beat** | The mod listens to the song and picks the vibe by itself: chill, groovy, heavy or hyped. |
 | 🎙️ **Karaoke mode** | The current line gets big at the bottom and fills in with the rhythm, with the next one already showing and a countdown before the vocals come back. For singing along (badly, ideally). |
+| 🎤 **Sing with your mic** | Optional, in karaoke mode: what you sing on time glows, what you skip fades. Best with a headset. It only notices that there is a voice, it does not check the words. |
 | 🎨 **Album cover colors** | The lyrics take the colors of the current song's album cover. |
 | 🔊 **Volume mixer** | Game music, character voice, effects and your playlist, each with its own control. It can even lower the game automatically while your music plays. |
 | 🌐 **English and Portuguese** | The panel, on-screen messages and recap card come in English or Portuguese. Switch at the top of the panel (**Auto** follows your Windows language). |
@@ -145,6 +146,7 @@ Double-click **`Desinstalar.bat`**. It removes the mod and asks if you also want
 - **No login, no account, no telemetry.** The mod doesn't collect anything about you.
 - It only talks to: **LRCLIB** (sends the song and artist name to find the lyrics), **iTunes Search** (same thing, to find the cover) and, in the installer, **UE4SS's GitHub**.
 - The PC's sound is analyzed on the fly, in memory, only to find the rhythm. Nothing is recorded or sent.
+- The **microphone** is off by default. If you turn it on, it only opens while karaoke is on screen, and the sound is measured in memory and thrown away: nothing is recorded or sent.
 - Your settings live in `%LOCALAPPDATA%\LyricShot`. The night recap goes to `Pictures\Lyric Shot` (and can be turned off).
 
 ---

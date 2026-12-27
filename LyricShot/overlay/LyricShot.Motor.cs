@@ -543,6 +543,104 @@ namespace LB
         }
 
     // ================================================================== estilos por vibe
+    // ================================================================== microfone (karaokê)
+    // Só responde uma pergunta: tem voz agora? O som é medido na hora e jogado fora (não grava, não envia, não reconhece palavras).
+    public class Mic
+    {
+        public volatile bool Voz, Mudo; int zeros; public double Nivel; public volatile string Erro = "";
+        volatile bool ligado; Thread th;
+        public bool Ligado { get { return ligado; } }
+        public void Ligar(bool sim)
+        {
+            if (sim == ligado) return;
+            ligado = sim;
+            if (sim) { if (th == null || !th.IsAlive) { th = new Thread(Loop) { IsBackground = true, Name = "LB-mic" }; th.Start(); } }
+            else { Voz = false; Nivel = 0; Erro = ""; }
+        }
+        void Loop()
+        {
+            while (ligado)
+            {
+                try { Captura(); }
+                catch (UnauthorizedAccessException) { Erro = "bloqueado"; }
+                catch (Exception ex) { Erro = ex.HResult == unchecked((int)0x80070490) ? "sem microfone" : ex.Message; }
+                Voz = false; Nivel = 0;
+                for (int i = 0; i < 20 && ligado; i++) Thread.Sleep(100);
+            }
+        }
+        void Captura()
+        {
+            var en = (IMMDeviceEnumerator)new MMDeviceEnumeratorCo();
+            IMMDevice dev = null; IAudioClient client = null; IAudioCaptureClient cap = null; IntPtr fmt = IntPtr.Zero; bool started = false;
+            try
+            {
+                Check(en.GetDefaultAudioEndpoint(1, 1, out dev));           // 1 = entrada (microfone padrão do Windows)
+                string id; dev.GetId(out id);
+                Guid iidClient = new Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), iidCap = new Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317");
+                object o; Check(dev.Activate(ref iidClient, 23, IntPtr.Zero, out o)); client = (IAudioClient)o;
+                Check(client.GetMixFormat(out fmt));
+                int ch = Marshal.ReadInt16(fmt, 2), fs = Marshal.ReadInt32(fmt, 4), bits = Marshal.ReadInt16(fmt, 14);
+                Check(client.Initialize(0, 0, 2000000, 0, fmt, IntPtr.Zero));
+                Check(client.GetService(ref iidCap, out o)); cap = (IAudioCaptureClient)o;
+                Check(client.Start()); started = true; Erro = ""; Zera();
+                int hop = Math.Max(64, fs / 100), nh = 0; double soma = 0, grave = 0, k = 1 - Math.Exp(-2 * Math.PI * 100.0 / fs), ult = U.Now;
+                float[] fb = new float[0]; short[] sb = new short[0];
+                while (ligado)
+                {
+                    Thread.Sleep(8);
+                    uint n; Check(cap.GetNextPacketSize(out n));
+                    while (n > 0)
+                    {
+                        IntPtr data; uint fr, fl; ulong p1, p2; Check(cap.GetBuffer(out data, out fr, out fl, out p1, out p2));
+                        int c = (int)fr * ch; bool mudo = (fl & 2) != 0;
+                        if (bits == 32) { if (fb.Length < c) fb = new float[c]; if (mudo) Array.Clear(fb, 0, c); else Marshal.Copy(data, fb, 0, c); }
+                        else if (bits == 16) { if (sb.Length < c) sb = new short[c]; if (mudo) Array.Clear(sb, 0, c); else Marshal.Copy(data, sb, 0, c); }
+                        for (int f = 0; f < fr; f++)
+                        {
+                            double x = 0; for (int q = 0; q < ch; q++) { double v = bits == 32 ? fb[f * ch + q] : bits == 16 ? sb[f * ch + q] / 32768.0 : 0; if (Math.Abs(v) > Math.Abs(x)) x = v; }   // o canal mais forte
+                            grave += k * (x - grave); x -= grave;             // tira o ronco (mesa, ventilador)
+                            soma += x * x;
+                            if (++nh >= hop) { Pedaco(Math.Sqrt(soma / nh)); soma = 0; nh = 0; }
+                        }
+                        Check(cap.ReleaseBuffer(fr)); Check(cap.GetNextPacketSize(out n));
+                    }
+                    if (U.Now - ult > 2)
+                    {
+                        ult = U.Now; IMMDevice d2; string id2 = null;
+                        if (en.GetDefaultAudioEndpoint(1, 1, out d2) >= 0) { d2.GetId(out id2); Marshal.ReleaseComObject(d2); }
+                        if (id2 != null && id2 != id) break;                 // trocou de microfone: reabre no novo
+                    }
+                }
+            }
+            finally
+            {
+                if (started) { try { client.Stop(); } catch { } }
+                if (fmt != IntPtr.Zero) Marshal.FreeCoTaskMem(fmt);
+                if (cap != null) Marshal.ReleaseComObject(cap);
+                if (client != null) Marshal.ReleaseComObject(client);
+                if (dev != null) Marshal.ReleaseComObject(dev);
+                Marshal.ReleaseComObject(en);
+            }
+        }
+        static void Check(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
+
+        // um pedaço de 10 ms. Voz = bem acima do barulho do quarto por pelo menos 50 ms (clique de teclado é mais curto que isso)
+        double chao, suave; int nIni, acima, solta;
+        public void Zera() { zeros = 0; Mudo = false; chao = 0; suave = 0; nIni = 0; acima = 0; solta = 0; }
+        public void Pedaco(double rms)
+        {
+            zeros = rms < 1e-7 ? zeros + 1 : 0; Mudo = zeros > 150;                // silêncio perfeito = botão de mudo (microfone de verdade sempre chia um pouco)
+            if (nIni < 30) { nIni++; chao += (rms - chao) / nIni; return; }     // 0,3 s pra conhecer o barulho do quarto
+            suave += (rms - suave) * 0.4;
+            double corte = Math.Max(0.006, chao * 3);
+            if (rms > corte) acima = Math.Min(10, acima + 1); else acima = Math.Max(0, acima - 2);
+            if (acima >= 5) solta = 18; else if (solta > 0) solta--;
+            Voz = solta > 0;
+            chao += (rms - chao) * (rms < chao ? 0.1 : Voz ? 0.00005 : 0.004);
+            Nivel = U.Clamp(suave / 0.12);
+        }
+    }
+
     public class VibeStyle
         {
         public string[] Fonts; public Color[][] Pal;
@@ -1439,7 +1537,67 @@ namespace LB
         int iPrev = 0, iCur = 1, iNext = 2;
         string cur = "", next = "", prev = "";
         double tStart, tEnd = 1, nextStart = -1, vis;
+        // microfone: a palavra cantada na hora certa brilha; a que passou batida apaga (só se a pessoa estiver cantando)
+        public bool MicOn, Voz;
+        class Pal { public double A, B, Tempo, ComVoz, Brilho, Apaga; public GradientStop[] S, G; }
+        readonly List<Pal> pals = new List<Pal>();
+        TextBlock glow, micIco; double cantouEm = -100, micA; string palsDe = null;
+        public int Brilhando { get { int k = 0; foreach (var w in pals) if (w.Brilho > 0.5) k++; return k; } }
+        public int Apagadas { get { int k = 0; foreach (var w in pals) if (w.Apaga > 0.5) k++; return k; } }
 
+        void MontaPalavras()
+        {
+            var b = tb[iCur]; palsDe = b.Text + "|" + b.FontSize; pals.Clear();
+            var tf = new Typeface(b.FontFamily, b.FontStyle, b.FontWeight, b.FontStretch);
+            Func<int, double> larg = n => new FormattedText(b.Text.Substring(0, n), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, b.FontSize, Brushes.White).WidthIncludingTrailingWhitespace;
+            double tot = Math.Max(1, larg(b.Text.Length));
+            var sBr = new GradientStopCollection(); var gBr = new GradientStopCollection();
+            for (int i = 0; i < b.Text.Length; )
+            {
+                while (i < b.Text.Length && char.IsWhiteSpace(b.Text[i])) i++;
+                int j = i; while (j < b.Text.Length && !char.IsWhiteSpace(b.Text[j])) j++;
+                if (j == i) break;
+                var w = new Pal { A = larg(i) / tot, B = larg(j) / tot, S = new GradientStop[4], G = new GradientStop[4] };
+                for (int k = 0; k < 4; k++) { w.S[k] = new GradientStop(Base, k < 2 ? w.A : w.B); w.G[k] = new GradientStop(Colors.Transparent, k < 2 ? w.A : w.B); sBr.Add(w.S[k]); gBr.Add(w.G[k]); }
+                pals.Add(w); i = j;
+            }
+            b.Foreground = new LinearGradientBrush(sBr, new Point(0, 0.5), new Point(1, 0.5));
+            glow.Text = b.Text; glow.FontFamily = b.FontFamily; glow.FontWeight = b.FontWeight; glow.FontSize = b.FontSize;
+            glow.Foreground = new LinearGradientBrush(gBr, new Point(0, 0.5), new Point(1, 0.5));
+        }
+
+        void AtualizaMic(double t, double dt, double p, double sm)
+        {
+            var b = tb[iCur];
+            micA += ((MicOn && cur.Length > 0 ? (Voz ? 1 : 0.4) : 0) - micA) * sm; micIco.Opacity = micA;
+            if (!MicOn || cur.Length == 0)
+            {
+                if (palsDe != null) { palsDe = null; pals.Clear(); b.Foreground = sweep; }
+                glow.Opacity = 0; return;
+            }
+            if (palsDe != b.Text + "|" + b.FontSize) MontaPalavras();
+            bool cantando = t - cantouEm < 6;
+            Color forte = U.Lerp(Fill, Colors.White, 0.86), fraca = Color.FromArgb(105, Fill.R, Fill.G, Fill.B);
+            double q = 1 - Math.Exp(-dt * 14);
+            foreach (var w in pals)
+            {
+                bool dentro = p > w.A && p < w.B, passou = p >= w.B;
+                if (dentro) { w.Tempo += dt; if (Voz) { w.ComVoz += dt; cantouEm = t; } }
+                bool boa = w.ComVoz > 0 && w.ComVoz >= w.Tempo * 0.35;
+                w.Brilho += ((boa ? 1 : 0) - w.Brilho) * q;
+                w.Apaga += ((passou && !boa && cantando ? 1 : 0) - w.Apaga) * q;
+                double corte = Math.Max(w.A, Math.Min(w.B, p));
+                Color c = U.Lerp(U.Lerp(Fill, forte, w.Brilho), fraca, w.Apaga);
+                w.S[0].Color = w.S[1].Color = c; w.S[1].Offset = w.S[2].Offset = corte;
+                Color g = Color.FromArgb((byte)(255 * w.Brilho), Fill.R, Fill.G, Fill.B);
+                w.G[0].Color = w.G[1].Color = g; w.G[1].Offset = w.G[2].Offset = corte;
+            }
+            glow.Opacity = b.Opacity;
+            var gs = (ScaleTransform)glow.RenderTransform; gs.ScaleX = sc[iCur].ScaleX; gs.ScaleY = sc[iCur].ScaleY;
+            Canvas.SetLeft(glow, Canvas.GetLeft(b)); Canvas.SetTop(glow, Canvas.GetTop(b));
+        }
+
+        readonly DropShadowEffect brilhoFx, brilhoFx2;
         public Karaoke(Canvas host, double w, double h)
         {
             W = w; H = h; Big = Math.Round(h * 0.058);
@@ -1448,7 +1606,15 @@ namespace LB
                 Fill = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0, 0, 0, 0), 0), new GradientStop(Color.FromArgb(150, 10, 0, 12), 0.55), new GradientStop(Color.FromArgb(190, 10, 0, 12), 1) }, 90) };
             Canvas.SetTop(band, h * 0.64); root.Children.Add(band);
             var txt = new Canvas { Width = w, Height = h, Effect = new DropShadowEffect { ShadowDepth = 0, BlurRadius = 10, Color = Colors.Black, Opacity = 1 } };
+            // camada do brilho, atrás da letra
+            glow = new TextBlock { FontSize = Big, RenderTransform = new ScaleTransform(1, 1), RenderTransformOrigin = new Point(0.5, 0.5), Opacity = 0 };
+            brilhoFx = new DropShadowEffect { ShadowDepth = 0, BlurRadius = 34, Color = Fill, Opacity = 1 };
+            var forteFx = new DropShadowEffect { ShadowDepth = 0, BlurRadius = 14, Color = Fill, Opacity = 1 }; brilhoFx2 = forteFx;
+            var gc = new Canvas { Width = w, Height = h, Effect = forteFx }; gc.Children.Add(glow);
+            root.Children.Add(new Border { Child = gc, Effect = brilhoFx });
             root.Children.Add(txt);
+            micIco = new TextBlock { Text = "\uE720", FontFamily = U.Fam("Segoe MDL2 Assets"), FontSize = Big * 0.5, Foreground = new SolidColorBrush(Fill), Opacity = 0 };
+            Canvas.SetLeft(micIco, w / 2 - Big * 0.25); Canvas.SetTop(micIco, h * 0.945); txt.Children.Add(micIco);
             baseB = new SolidColorBrush(Base);
             g0 = new GradientStop(Fill, 0); g1 = new GradientStop(Fill, 0); g2 = new GradientStop(Base, 0); g3 = new GradientStop(Base, 1);
             sweep = new LinearGradientBrush(new GradientStopCollection { g0, g1, g2, g3 }, new Point(0, 0.5), new Point(1, 0.5));
@@ -1490,7 +1656,7 @@ namespace LB
         public void ApplyLook()
         {
             baseB.Color = Base; g2.Color = g3.Color = Base; g0.Color = g1.Color = Fill;
-            ((SolidColorBrush)dots.Foreground).Color = Fill;
+            ((SolidColorBrush)dots.Foreground).Color = Fill; ((SolidColorBrush)micIco.Foreground).Color = Fill; brilhoFx.Color = brilhoFx2.Color = Fill; palsDe = null;
             Text(iPrev, prev); Text(iCur, cur); Text(iNext, next);
         }
 
@@ -1521,6 +1687,7 @@ namespace LB
             }
             prev = nPrev; cur = nCur; next = nNext;
             for (int i = 0; i < 3; i++) tb[i].Foreground = i == iCur ? (Brush)sweep : baseB;
+            palsDe = null; pals.Clear(); glow.Opacity = 0;
             Place(iPrev, YPrev, 0.6, prev.Length > 0 ? 0.38 : 0, false);
             Place(iCur, YCur, 1, cur.Length > 0 ? 1 : 0, false);
             Place(iNext, YNext, 0.62, next.Length > 0 ? 0.72 : 0, false);
@@ -1553,6 +1720,7 @@ namespace LB
             double p = cur.Length == 0 ? 0 : U.Clamp((lp - tStart) / (tEnd - tStart));
             double edge = Math.Min(0.015, p);
             g1.Offset = Math.Max(0, p - edge); g2.Offset = Math.Min(1, p + 0.002);
+            AtualizaMic(t, dt, p, sm);
             // contagem antes da voz voltar
             double falta = nextStart - lp;
             bool contando = cur.Length == 0 && next.Length > 0 && falta > 0 && falta < 3.4;
@@ -1952,7 +2120,7 @@ namespace LB
                 }
             };
             CompositionTarget.Rendering += OnFrame;
-            Window.Closed += delegate { CompositionTarget.Rendering -= OnFrame; Audio.Stop(); Mixer.Stop(); WriteBeat(0, true); };
+            Window.Closed += delegate { CompositionTarget.Rendering -= OnFrame; Audio.Stop(); Mic.Ligar(false); Mixer.Stop(); WriteBeat(0, true); };
         }
 
         // ---------- apagão: tela escura por um instante, a letra some por alguns segundos
@@ -1998,6 +2166,7 @@ namespace LB
         }
 
         public Karaoke Kara;
+        public readonly Mic Mic = new Mic(); public bool MicPref;     // o microfone só abre com a opção ligada E o karaokê na tela
         public void SetTiming(double start, double dur, double lp, bool isPlaying)
         {
             lineStart = start; lineDur = dur; lpAt = lp; lpSetAt = Now; playing = isPlaying;
@@ -2045,6 +2214,8 @@ namespace LB
                 kick.ScaleX = kick.ScaleY = 1 + k * beat;
                 Hud.Beat = beat;
                 Stage.Update(t, dt, prog, Drunk);
+                Mic.Ligar(MicPref && Kara.On && playing);
+                Kara.MicOn = Mic.Ligado && Mic.Erro.Length == 0; Kara.Voz = Mic.Voz;
                 Kara.Update(t, dt, lp, beat, Drunk);
                 Hud.Update(t);
                 UpdateBlackout(t);
